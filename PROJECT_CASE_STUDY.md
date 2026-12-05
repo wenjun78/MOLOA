@@ -1,7 +1,7 @@
 # MOLOA — Research and Engineering Case Study
 
 > **Full name:** Multi-Agent Orchestration for Loan Origination and Aftercare  
-> **Project type:** Academic research prototype, not a deployed lending decision service  
+> **Project type:** Independent applied AI/ML research prototype, not a deployed lending decision service  
 > **Data:** Freddie Mac Single-Family Loan-Level Dataset (SFLLD), 2022 sample; raw licensed files are not redistributed  
 > **Methods:** Domain-specific XGBoost agents, PyTorch learned gating, conflict detection, cost-sensitive escalation, survival modelling, KalmanHD, propensity weighting and T-learner treatment-effect estimation  
 > **Source of results:** [README](README.md), [full pipeline notebook](notebook/MOLOA_full_pipeline.ipynb), [benchmark CSV](results/phase1_benchmark_results.csv) and [result artifacts](results/)  
