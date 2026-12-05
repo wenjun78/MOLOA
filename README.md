@@ -12,9 +12,9 @@
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Status](https://img.shields.io/badge/status-research--prototype-lightgrey.svg)
 
-**WQF7023 Research Project · Master of Artificial Intelligence · Universiti Malaya**
+**Independent applied AI/ML research · Mortgage credit-risk decisioning**
 
-Author: Lau Wen Jun · Supervisor: Prof Loo Chu Kiong
+Author: Lau Wen Jun
 
 </div>
 
