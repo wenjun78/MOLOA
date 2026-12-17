@@ -1,0 +1,777 @@
+{
+ "published_definitions": {
+  "as_published_file_clock": {
+   "distressed": 2256,
+   "modified": 201,
+   "cure_rate_modified": 0.8557213930348259,
+   "cure_rate_not_modified": 0.6068126520681265,
+   "difference_points": 24.890874096669936
+  },
+  "same_definitions_corrected_clock": {
+   "distressed": 2256,
+   "modified": 252,
+   "cure_rate_modified": 0.35714285714285715,
+   "cure_rate_not_modified": 0.6357285429141717,
+   "difference_points": -27.858568577131454
+  },
+  "corrected_clock_and_reo_not_current": {
+   "distressed": 2256,
+   "modified": 252,
+   "cure_rate_modified": 0.35714285714285715,
+   "cure_rate_not_modified": 0.6352295409181636,
+   "difference_points": -27.808668377530648
+  },
+  "where_the_published_cures_came_from": {
+   "modified_and_cured": 172,
+   "with_current_months_before_distress": 88,
+   "with_current_months_after_modification": 106,
+   "with_a_current_month_between_distress_and_modification": 20,
+   "cured_only_through_misplaced_months": 152,
+   "months_from_distress_to_modification_median": 11.0
+  }
+ },
+ "what_happens_to_distressed_loans": {
+  "ever_60_plus_days_late": 2256,
+  "of_them_ever_90_plus": 1510,
+  "of_them_modified": 413,
+  "of_them_payment_deferral": 547,
+  "of_them_forbearance": 828,
+  "of_them_trial_plan": 705,
+  "months_from_first_60_to_modification": {
+   "median": 10.0,
+   "within_6_months": 86,
+   "within_12_months": 252
+  },
+  "trial_plans_in_the_sample": 711,
+  "trial_plans_with_6_months_of_data": 528,
+  "of_them_permanently_modified_within_6_months": 317,
+  "modified_loans_in_the_sample": 417,
+  "after_permanent_modification": {
+   "modified_loans": 417,
+   "after_6_months": {
+    "loans": 277,
+    "current": 0.6209386281588448,
+    "30_days_late": 0.09386281588447654,
+    "60_plus_days_late": 0.23104693140794225,
+    "paid_off": 0.039711191335740074,
+    "liquidated": 0.0,
+    "repurchased": 0.01444043321299639
+   },
+   "after_12_months": {
+    "loans": 170,
+    "current": 0.5647058823529412,
+    "30_days_late": 0.11176470588235295,
+    "60_plus_days_late": 0.22941176470588234,
+    "paid_off": 0.07058823529411765,
+    "liquidated": 0.0,
+    "repurchased": 0.023529411764705882
+   },
+   "after_18_months": {
+    "loans": 73,
+    "current": 0.4931506849315068,
+    "30_days_late": 0.1780821917808219,
+    "60_plus_days_late": 0.1917808219178082,
+    "paid_off": 0.0958904109589041,
+    "liquidated": 0.0136986301369863,
+    "repurchased": 0.0273972602739726
+   }
+  }
+ },
+ "trials": {
+  "primary: current or paid off 12 months later": {
+   "trials": 3762,
+   "loans": 1194,
+   "treated": 295,
+   "control_trials": 3467,
+   "control_loans": 1157,
+   "raw_rate_treated": 0.5491525423728814,
+   "raw_rate_control": 0.5007210845111048,
+   "raw_difference": 0.048431457861776606,
+   "iptw": {
+    "att": 0.04979891596773939,
+    "treated_rate": 0.5491525423728814,
+    "weighted_control_rate": 0.49935362640514197,
+    "ess_controls": 989.342853867081,
+    "largest_control_weight_share": 0.003980320136435,
+    "ci": [
+     -0.014297877512329181,
+     0.1139921096791552
+    ]
+   },
+   "overlap_weighted_difference": 0.049337495849726576,
+   "propensity_auc_in_sample": 0.8389532297253035,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.03028554946639746,
+   "balance": {
+    "largest_smd_before": 0.6984799509097516,
+    "largest_smd_after": 0.04209645809911978,
+    "covariates_over_0.1_after": [],
+    "table": {
+     "late_3": [
+      -0.136,
+      -0.0
+     ],
+     "late_4": [
+      0.578,
+      0.001
+     ],
+     "late_5": [
+      0.292,
+      -0.017
+     ],
+     "late_6": [
+      0.222,
+      -0.001
+     ],
+     "late_7-8": [
+      0.282,
+      0.022
+     ],
+     "late_9-11": [
+      0.171,
+      0.005
+     ],
+     "late_12+": [
+      0.139,
+      0.01
+     ],
+     "paid_last_3m_missing": [
+      -0.151,
+      -0.0
+     ],
+     "paid_last_3m": [
+      -0.698,
+      -0.0
+     ],
+     "months_since_first_60": [
+      0.42,
+      0.001
+     ],
+     "months_60_plus_so_far": [
+      0.512,
+      -0.006
+     ],
+     "forbearance_months_so_far": [
+      0.485,
+      -0.024
+     ],
+     "eltv_missing": [
+      -0.055,
+      -0.019
+     ],
+     "eltv": [
+      0.124,
+      0.007
+     ],
+     "log_upb": [
+      0.154,
+      0.001
+     ],
+     "rate": [
+      0.02,
+      0.007
+     ],
+     "loan_age": [
+      0.304,
+      -0.008
+     ],
+     "calendar": [
+      0.318,
+      0.002
+     ],
+     "credit_score_missing": [
+      0.063,
+      0.042
+     ],
+     "credit_score": [
+      -0.085,
+      -0.001
+     ],
+     "dti": [
+      0.075,
+      -0.011
+     ],
+     "orig_ltv": [
+      0.083,
+      0.016
+     ],
+     "calendar_sq": [
+      0.263,
+      -0.011
+     ],
+     "forbearance_before": [
+      0.574,
+      -0.018
+     ],
+     "forbearance_ended_recently": [
+      0.531,
+      -0.027
+     ],
+     "deferral_before": [
+      0.029,
+      -0.021
+     ],
+     "repayment_plan_before": [
+      -0.12,
+      -0.004
+     ],
+     "disaster_before": [
+      0.307,
+      -0.028
+     ],
+     "one_borrower": [
+      0.063,
+      -0.007
+     ],
+     "not_owner_occupied": [
+      0.013,
+      0.017
+     ],
+     "first_time_buyer": [
+      -0.077,
+      0.02
+     ],
+     "purchase_loan": [
+      -0.02,
+      0.02
+     ],
+     "cash_out_refinance": [
+      0.037,
+      -0.021
+     ],
+     "retail_channel": [
+      0.127,
+      0.012
+     ],
+     "condo_or_manufactured": [
+      -0.081,
+      -0.001
+     ]
+    }
+   },
+   "raw_ci": [
+    -0.014271928456333079,
+    0.10841416264310656
+   ],
+   "overlap_weighted_ci": [
+    -0.012942806556181125,
+    0.11341931288376943
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.049478098508372224,
+    "se": 0.03479042973284386,
+    "ci": [
+     -0.018711143768001738,
+     0.1176673407847462
+    ],
+    "cross_fitted_propensity_auc": 0.8162598446368423
+   },
+   "doubly_robust_boosting": {
+    "att": 0.06367339241244022,
+    "se": 0.033500652469758044,
+    "ci": [
+     -0.001987886428285554,
+     0.129334671253166
+    ],
+    "cross_fitted_propensity_auc": 0.8162725552790719
+   },
+   "e_value_point": 1.430894654581452,
+   "shuffle_check": {
+    "times": 200,
+    "mean": -0.0001870651491194364,
+    "central_95_percent": [
+     -0.06187891656208168,
+     0.06058623966296852
+    ]
+   },
+   "within_12_months_after_the_trial_month": {
+    "trial_plan": {
+     "comparison_months": 0.3691952696856072,
+     "entrants": 0.9152542372881356
+    },
+    "permanent_modification": {
+     "comparison_months": 0.19094317854052495,
+     "entrants": 0.6813559322033899
+    },
+    "payment_deferral": {
+     "comparison_months": 0.1202768964522642,
+     "entrants": 0.03389830508474576
+    }
+   }
+  },
+  "6 months later": {
+   "trials": 5480,
+   "loans": 1607,
+   "treated": 477,
+   "control_trials": 5003,
+   "control_loans": 1557,
+   "raw_rate_treated": 0.5555555555555556,
+   "raw_rate_control": 0.4263441934839097,
+   "raw_difference": 0.1292113620716459,
+   "iptw": {
+    "att": 0.12282139869829406,
+    "treated_rate": 0.5555555555555556,
+    "weighted_control_rate": 0.4327341568572615,
+    "ess_controls": 1649.9633330536474,
+    "largest_control_weight_share": 0.0027545346302885417,
+    "ci": [
+     0.08051218975679297,
+     0.16539701626805117
+    ]
+   },
+   "overlap_weighted_difference": 0.1279940820142227,
+   "propensity_auc_in_sample": 0.8196909946275421,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.034979012592444535,
+   "balance": {
+    "largest_smd_before": 0.649637868806303,
+    "largest_smd_after": 0.031093655749260086,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    0.09433547312835106,
+    0.17113182958796025
+   ],
+   "overlap_weighted_ci": [
+    0.08707490580937888,
+    0.17005086547217826
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.13212589583491316,
+    "se": 0.02616654962388411,
+    "ci": [
+     0.08083945857210031,
+     0.183412333097726
+    ],
+    "cross_fitted_propensity_auc": 0.8038946024418892
+   },
+   "doubly_robust_boosting": {
+    "att": 0.14671279112611332,
+    "se": 0.02579243346776835,
+    "ci": [
+     0.09615962152928736,
+     0.19726596072293928
+    ],
+    "cross_fitted_propensity_auc": 0.8040360270211039
+   },
+   "e_value_point": 1.8874686439834227
+  },
+  "18 months later": {
+   "trials": 2376,
+   "loans": 852,
+   "treated": 168,
+   "control_trials": 2208,
+   "control_loans": 829,
+   "raw_rate_treated": 0.5714285714285714,
+   "raw_rate_control": 0.5566123188405797,
+   "raw_difference": 0.014816252587991685,
+   "iptw": {
+    "att": 0.026226564211099035,
+    "treated_rate": 0.5714285714285714,
+    "weighted_control_rate": 0.5452020072174724,
+    "ess_controls": 510.80514639911814,
+    "largest_control_weight_share": 0.010747725794228481,
+    "ci": [
+     -0.060992210238278464,
+     0.10665387361565108
+    ]
+   },
+   "overlap_weighted_difference": 0.04780175597053937,
+   "propensity_auc_in_sample": 0.854843318668047,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.13858695652173914,
+   "balance": {
+    "largest_smd_before": 0.6971351819602624,
+    "largest_smd_after": 0.06283969626446136,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    -0.05131699581159656,
+    0.08711528518102513
+   ],
+   "overlap_weighted_ci": [
+    -0.02818458737395501,
+    0.13056559613629862
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.021749037562215367,
+    "se": 0.049732385575594604,
+    "ci": [
+     -0.07572643816595005,
+     0.11922451329038079
+    ],
+    "cross_fitted_propensity_auc": 0.8089981237060042
+   },
+   "doubly_robust_boosting": {
+    "att": 0.052662904264193615,
+    "se": 0.04440918264765057,
+    "ci": [
+     -0.0343790937252015,
+     0.13970490225358873
+    ],
+    "cross_fitted_propensity_auc": 0.7950580141476881
+   },
+   "e_value_point": 1.2726445703715303
+  },
+  "12 months, 90+ days late the month before": {
+   "trials": 1917,
+   "loans": 687,
+   "treated": 272,
+   "control_trials": 1645,
+   "control_loans": 631,
+   "raw_rate_treated": 0.5404411764705882,
+   "raw_rate_control": 0.45775075987841946,
+   "raw_difference": 0.08269041659216875,
+   "iptw": {
+    "att": 0.041225953831247164,
+    "treated_rate": 0.5404411764705882,
+    "weighted_control_rate": 0.49921522263934104,
+    "ess_controls": 818.1850746194759,
+    "largest_control_weight_share": 0.0045033912743127295,
+    "ci": [
+     -0.03775731682192386,
+     0.10748548070942224
+    ]
+   },
+   "overlap_weighted_difference": 0.03858754375626622,
+   "propensity_auc_in_sample": 0.749944126586805,
+   "treated_above_every_control_score": 3,
+   "controls_below_every_treated_score": 0.07659574468085106,
+   "balance": {
+    "largest_smd_before": 0.5850580004011563,
+    "largest_smd_after": 0.04542749581322583,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    0.010620684820839178,
+    0.15131278185767938
+   ],
+   "overlap_weighted_ci": [
+    -0.028025721596877887,
+    0.10564574171340536
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.03801718134758188,
+    "se": 0.03872578259431941,
+    "ci": [
+     -0.03788535253728417,
+     0.11391971523244793
+    ],
+    "cross_fitted_propensity_auc": 0.7042664938315751
+   },
+   "doubly_robust_boosting": {
+    "att": 0.0394671850891389,
+    "se": 0.03684457920554337,
+    "ci": [
+     -0.032748190153726105,
+     0.11168256033200391
+    ],
+    "cross_fitted_propensity_auc": 0.7080368317539781
+   },
+   "e_value_point": 1.3815819117927637
+  },
+  "12 months, forbearance and repayment-plan months kept": {
+   "trials": 6068,
+   "loans": 1395,
+   "treated": 311,
+   "control_trials": 5757,
+   "control_loans": 1381,
+   "raw_rate_treated": 0.5562700964630225,
+   "raw_rate_control": 0.5558450581900295,
+   "raw_difference": 0.0004250382729930058,
+   "iptw": {
+    "att": 0.0635327931071325,
+    "treated_rate": 0.5562700964630225,
+    "weighted_control_rate": 0.49273730335589,
+    "ess_controls": 1877.469886058651,
+    "largest_control_weight_share": 0.0022554242964485625,
+    "ci": [
+     0.0005628254029697052,
+     0.12468926606197106
+    ]
+   },
+   "overlap_weighted_difference": 0.0651480832818993,
+   "propensity_auc_in_sample": 0.8126776461704387,
+   "treated_above_every_control_score": 4,
+   "controls_below_every_treated_score": 0.03248219558797985,
+   "balance": {
+    "largest_smd_before": 0.5103381839060638,
+    "largest_smd_after": 0.040116080766499515,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    -0.05826740844289361,
+    0.0618732612866875
+   ],
+   "overlap_weighted_ci": [
+    -0.002070481861383612,
+    0.12433989993982293
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.06466506132069788,
+    "se": 0.032945080425029284,
+    "ci": [
+     9.270368764048575e-05,
+     0.1292374189537553
+    ],
+    "cross_fitted_propensity_auc": 0.7883231206857358
+   },
+   "doubly_robust_boosting": {
+    "att": 0.07252481897254086,
+    "se": 0.030330420099278114,
+    "ci": [
+     0.01307719557795576,
+     0.13197244236712596
+    ],
+    "cross_fitted_propensity_auc": 0.7906387694108723
+   },
+   "e_value_point": 1.5104664445401217
+  },
+  "12 months, repurchased loans counted against": {
+   "trials": 3854,
+   "loans": 1221,
+   "treated": 302,
+   "control_trials": 3552,
+   "control_loans": 1183,
+   "raw_rate_treated": 0.5364238410596026,
+   "raw_rate_control": 0.48873873873873874,
+   "raw_difference": 0.04768510232086387,
+   "iptw": {
+    "att": 0.05413535054494861,
+    "treated_rate": 0.5364238410596026,
+    "weighted_control_rate": 0.482288490514654,
+    "ess_controls": 1014.4643066865751,
+    "largest_control_weight_share": 0.004809585784702409,
+    "ci": [
+     0.0013729159693745053,
+     0.10301701037884808
+    ]
+   },
+   "overlap_weighted_difference": 0.05229949852474203,
+   "propensity_auc_in_sample": 0.8374612194976434,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.02956081081081081,
+   "balance": {
+    "largest_smd_before": 0.6912047346119453,
+    "largest_smd_after": 0.042266470132561684,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    -0.004452106820868216,
+    0.09474255982303345
+   ],
+   "overlap_weighted_ci": [
+    0.0019843126789221596,
+    0.10153157671354672
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.06120925678838543,
+    "se": 0.03377074333081364,
+    "ci": [
+     -0.004981400140009307,
+     0.12739991371678017
+    ],
+    "cross_fitted_propensity_auc": 0.8115342163355409
+   },
+   "doubly_robust_boosting": {
+    "att": 0.05797468033626745,
+    "se": 0.03252750930737447,
+    "ci": [
+     -0.0057792379061865,
+     0.1217285985787214
+    ],
+    "cross_fitted_propensity_auc": 0.8113412460473718
+   },
+   "e_value_point": 1.4655825997524512
+  },
+  "12 months, outcome: not 60+ days late (or paid off)": {
+   "trials": 3762,
+   "loans": 1194,
+   "treated": 295,
+   "control_trials": 3467,
+   "control_loans": 1157,
+   "raw_rate_treated": 0.6305084745762712,
+   "raw_rate_control": 0.6039803865012979,
+   "raw_difference": 0.02652808807497331,
+   "iptw": {
+    "att": 0.05237150663917123,
+    "treated_rate": 0.6305084745762712,
+    "weighted_control_rate": 0.5781369679371,
+    "ess_controls": 989.342853867081,
+    "largest_control_weight_share": 0.003980320136435,
+    "ci": [
+     -0.01049626299507454,
+     0.11561517400536869
+    ]
+   },
+   "overlap_weighted_difference": 0.0552278916862613,
+   "propensity_auc_in_sample": 0.8389532297253035,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.03028554946639746,
+   "balance": {
+    "largest_smd_before": 0.6984799509097516,
+    "largest_smd_after": 0.04209645809911978,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    -0.029927218323622353,
+    0.08554918648587385
+   ],
+   "overlap_weighted_ci": [
+    -0.00019440573827534668,
+    0.11597480217111565
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.05176794095266625,
+    "se": 0.03383689097548592,
+    "ci": [
+     -0.014552365359286154,
+     0.11808824726461865
+    ],
+    "cross_fitted_propensity_auc": 0.8162598446368423
+   },
+   "doubly_robust_boosting": {
+    "att": 0.07055188609924681,
+    "se": 0.033663617170533636,
+    "ci": [
+     0.004571196445000883,
+     0.13653257575349276
+    ],
+    "cross_fitted_propensity_auc": 0.8162725552790719
+   },
+   "e_value_point": 1.4048996144058683
+  },
+  "12 months, loans that leave in the trial month dropped": {
+   "trials": 3704,
+   "loans": 1177,
+   "treated": 295,
+   "control_trials": 3409,
+   "control_loans": 1140,
+   "raw_rate_treated": 0.5491525423728814,
+   "raw_rate_control": 0.4933998239953065,
+   "raw_difference": 0.05575271837757484,
+   "iptw": {
+    "att": 0.06033912637909011,
+    "treated_rate": 0.5491525423728814,
+    "weighted_control_rate": 0.48881341599379124,
+    "ess_controls": 967.9614835814565,
+    "largest_control_weight_share": 0.004029951699015743,
+    "ci": [
+     -0.011214826226711248,
+     0.12090746398730326
+    ]
+   },
+   "overlap_weighted_difference": 0.059275135720114225,
+   "propensity_auc_in_sample": 0.8398556164887561,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.031974185978292755,
+   "balance": {
+    "largest_smd_before": 0.7040578018107343,
+    "largest_smd_after": 0.04234023981742251,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    0.0014455929642011609,
+    0.11057954966792839
+   ],
+   "overlap_weighted_ci": [
+    -0.011391213791393595,
+    0.11677157257538484
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.05191162327601244,
+    "se": 0.03623650947947702,
+    "ci": [
+     -0.019111935303762526,
+     0.1229351818557874
+    ],
+    "cross_fitted_propensity_auc": 0.8131257737494468
+   },
+   "doubly_robust_boosting": {
+    "att": 0.0583139002549141,
+    "se": 0.03361127779220089,
+    "ci": [
+     -0.007564204217799651,
+     0.12419200472762784
+    ],
+    "cross_fitted_propensity_auc": 0.8040431360655494
+   },
+   "e_value_point": 1.4958341818950442
+  },
+  "6 months, loans that leave in the trial month dropped": {
+   "trials": 5399,
+   "loans": 1586,
+   "treated": 477,
+   "control_trials": 4922,
+   "control_loans": 1536,
+   "raw_rate_treated": 0.5555555555555556,
+   "raw_rate_control": 0.41873222267370985,
+   "raw_difference": 0.13682333288184573,
+   "iptw": {
+    "att": 0.13369817210022555,
+    "treated_rate": 0.5555555555555556,
+    "weighted_control_rate": 0.42185738345533,
+    "ess_controls": 1619.1106590511097,
+    "largest_control_weight_share": 0.002766953734497875,
+    "ci": [
+     0.08792968273545046,
+     0.18122860932221244
+    ]
+   },
+   "overlap_weighted_difference": 0.13875889150769832,
+   "propensity_auc_in_sample": 0.8202968403531145,
+   "treated_above_every_control_score": 1,
+   "controls_below_every_treated_score": 0.03778951645672491,
+   "balance": {
+    "largest_smd_before": 0.6573672832525633,
+    "largest_smd_after": 0.031356901007621306,
+    "covariates_over_0.1_after": []
+   },
+   "raw_ci": [
+    0.09366309724785735,
+    0.18526246982554928
+   ],
+   "overlap_weighted_ci": [
+    0.093860934968656,
+    0.18631955068215428
+   ],
+   "doubly_robust_logistic": {
+    "att": 0.14021882852627504,
+    "se": 0.025338269338612655,
+    "ci": [
+     0.09055582062259424,
+     0.18988183642995585
+    ],
+    "cross_fitted_propensity_auc": 0.80841845579297
+   },
+   "doubly_robust_boosting": {
+    "att": 0.14502818956454427,
+    "se": 0.02450499780382271,
+    "ci": [
+     0.09699839386905176,
+     0.19305798526003679
+    ],
+    "cross_fitted_propensity_auc": 0.8015143151400846
+   },
+   "e_value_point": 1.962969531032448
+  }
+ },
+ "heterogeneity_12_months": {
+  "outcome_model_auc_out_of_fold": {
+   "treated": 0.5714285714285714,
+   "control": 0.6198778974887322
+  },
+  "predicted_effect_sd": 0.15781073395527667,
+  "effect_in_predicted_high_half": 0.04141451782536287,
+  "effect_in_predicted_low_half": 0.04955762487389631,
+  "difference": -0.008143107048533438,
+  "difference_ci": [
+   -0.13580122601682243,
+   0.10915009447155438
+  ],
+  "treated_in_each_half": [
+   148,
+   147
+  ]
+ }
+}
