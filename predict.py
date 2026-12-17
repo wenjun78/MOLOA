@@ -170,6 +170,9 @@ def render(app_label, r):
         print(f"  Recommended action         : {p3['recommendation']}")
     else:
         print("  Loan is not distressed — no intervention needed.")
+    print("\n  Note: Phase 2 and Phase 3 here approximate the original pipeline. Both phases were")
+    print("  redone in December 2026 (redo/REPORT.md); the redo does not support per-loan")
+    print("  treatment recommendations.")
     print(BAR + "\n")
 
 

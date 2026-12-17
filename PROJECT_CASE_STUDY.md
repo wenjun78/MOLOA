@@ -5,7 +5,8 @@
 > **Data:** Freddie Mac Single-Family Loan-Level Dataset (SFLLD), 2022 sample; raw licensed files are not redistributed  
 > **Methods:** Domain-specific XGBoost agents, PyTorch learned gating, conflict detection, cost-sensitive escalation, survival modelling, KalmanHD, propensity weighting and T-learner treatment-effect estimation  
 > **Source of results:** [README](README.md), [full pipeline notebook](notebook/MOLOA_full_pipeline.ipynb), [benchmark CSV](results/phase1_benchmark_results.csv) and [result artifacts](results/)  
-> **Interactive demonstration:** https://wenjun78.github.io/MOLOA/demo/moloa_demo.html
+> **Interactive demonstration:** https://wenjun78.github.io/MOLOA/demo/moloa_demo.html  
+> **Correction, December 2026:** Phases 2 and 3 were redone from the raw files; their first-published figures were artefacts. See [redo/REPORT.md](redo/REPORT.md) and section 8.
 
 ## 1. Executive summary
 
@@ -117,6 +118,8 @@ A monitoring dataset adds **months 1–6 delinquency patterns, principal/paydown
 
 **KalmanHD** is used to derive a next-step delinquency forecast and residual signal from early payment trajectories. These are research features, not proof of added business value until supported by incremental/ablation testing.
 
+**Redone in December 2026.** The first version handed Phase 2 a Phase 1 score fitted on the same loans it scored, kept loans already in default in the month-six cohort, and counted months with a loan-age field that restarts when a loan is modified. The redo cross-fits the score, uses loans still at risk at month six, and counts months on a clock that does not restart. The ablation asked for above is in it: KalmanHD features add under 0.002 concordance. See [redo/REPORT.md](redo/REPORT.md).
+
 ### Phase 3 — Distress intervention
 
 At the first 60+ DPD episode, the system studies loan modification as a treatment:
@@ -127,6 +130,8 @@ At the first 60+ DPD episode, the system studies loan modification as a treatmen
 - A policy layer examines the estimated effect and its interval to propose modify, forbear, or specialist review. Such recommendations are **research outputs**, not validated treatment prescriptions.
 
 The number of actually modified loans is small (the notebook explicitly discusses **201 treated loans**), so the results are especially sensitive to model error, selection effects and uncertainty.
+
+**Redone in December 2026.** On a clock that does not restart, 413 of the 2,256 distressed loans were modified at some point, a median of 10 months after the first 60+ DPD month, and 252 within twelve months. The first version counted 201 within twelve months because its windows were keyed on the restarting loan-age field, and its six-month cure window closed before most modifications began. The redo estimates the effect of entering a modification trial plan with a sequential target-trial emulation, and finds no support for per-loan recommendations. See [redo/REPORT.md](redo/REPORT.md).
 
 ## 5. Detailed end-to-end walkthrough
 
@@ -215,18 +220,19 @@ Other results **reported in the README**:
 
 - CAN disagreement-detection AUC **0.9819**; the exact label construction and separation from training leakage should be checked before drawing broader conclusions.
 - AEL escalates **21.8%** of applications under the modelled cost assumptions.
-- Phase 2 Cox C-index **0.9707 ± 0.0026** over five folds. This is a striking figure; time-based evaluation, censoring treatment, target-related feature leakage and cohort selection all warrant independent scrutiny before attributing it to generalizable early prediction.
-- Phase 3 IPTW cure ATE **+25.3 percentage points** (README bootstrap 95% interval **[+17.3, +31.7] pp**). **This is an observational model estimate, not demonstrated causal benefit or a treatment recommendation.**
+- Phase 2 Cox C-index: first published as **0.9707 ± 0.0026**; **redone: 0.826 ± 0.012** over three repeats of five folds (origination data alone: 0.788). The scrutiny this document asked for found target leakage (the Phase 1 score was fitted on the loans it scored), cohort selection (loans already in default stayed in) and a loan-age field that restarts when a loan is modified.
+- Phase 3: first published as an IPTW cure ATE of **+25.3 percentage points**; **redone: +12.3 points** current or paid off six months after entering a modification trial plan (95% interval +8.1 to +16.5) and **+5.0** at twelve months (−1.4 to +11.4). The first figure came from the restarting loan-age field; the same definitions on a corrected clock give −27.9 points. **Still an observational estimate, not demonstrated causal benefit or a treatment recommendation.**
 - The README reports an inference benchmark, but [`results/phase1_inference_speed.csv`](results/phase1_inference_speed.csv) measures multiple batch sizes; throughput estimates on a Colab environment should not be described as production service capacity.
 
-**Documentation discrepancy to retain in mind:** notebook discussion in its Phase 3 limitations section mentions an approximately **+5 to +20 pp** adjusted effect and a propensity AUC around **0.89**, whereas the README reports **+25.3 pp** and **0.94**. These are not interchangeable. The appropriate result must be traced to the exact executed notebook version, cohort, method and saved output before quoting a definitive Phase 3 estimate in a paper or interview.
+**Documentation discrepancy, resolved:** the notebook's Phase 3 discussion mentioned an adjusted effect of about +5 to +20 pp and a propensity AUC around 0.89, while the README reported +25.3 pp and 0.94. All four figures are superseded by the December 2026 redo ([redo/REPORT.md](redo/REPORT.md)).
 
 ### Negative / mixed findings worth discussing
 
 - Standard logistic regression leads the listed Phase 1 ROC-AUC comparisons, while MOLOA leads several imbalance-sensitive metrics.
 - The notebook describes a failed initial CAN design that predicted default directly, demonstrating that architectural complexity did not itself yield better performance.
 - The [HDC benchmark JSON](results/hdc_benchmark_results.json) reports limited classifier performance for standalone HDC baselines; adding KalmanHD-related features does not prove a universal HDC advantage.
-- The notebook describes weak performance in the small modified-group cure model (AUC around 0.53 in its discussion), restricting confidence in individualized effects.
+- The notebook describes weak performance in the small modified-group cure model (AUC around 0.53 in its discussion), restricting confidence in individualized effects. In the redo a T-learner finds no loans that benefit more.
+- Two headline figures did not survive a re-run from the raw files. [redo/REPORT.md](redo/REPORT.md) shows how each fault was found and what each correction changed.
 
 ## 9. Impact: research evidence versus real-world effects
 
@@ -257,15 +263,15 @@ python demo_full.py
 | Area | Limitation / next validation |
 |---|---|
 | Rare-event prediction | Even the best default-class F1 is low; analyze precision/recall by threshold and realistic review capacity |
-| Temporal validation | Prove each phase uses only data available by its decision time; examine out-of-time generalization |
+| Temporal validation | `redo/` rebuilds Phases 2 and 3 with features known at decision time, on a clock that does not restart; out-of-time generalization is still untested |
 | Fairness and compliance | Evaluate subgroup errors, prohibited variables/proxies, reason codes and human governance |
 | Attribution | LAR weights show model routing, not proof that risk features caused an outcome |
 | Calibration | Check whether numerical “default probabilities” are reliable across cohorts |
-| Monitoring | Validate censoring assumptions, time-varying risk and unexpectedly high Cox concordance |
-| Causal estimation | Small treated group, high selection predictability, possible limited overlap and unobserved confounders |
+| Monitoring | The unexpectedly high Cox concordance was label leakage, corrected in `redo/`; still open: calibration and time-varying risk for the redone model |
+| Causal estimation | Redone as a target-trial emulation with balanced covariates; still open: unrecorded reasons for entering a plan (E-value 1.43) and a single origination year |
 | Policy evaluation | Avoid claiming recommended interventions improve outcomes without proper validation |
 | Operationalization | Add a versioned inference package, governed inputs, model registry, audit logging, monitoring and human review |
-| Reproducibility | Reconcile Phase 3 README/notebook discrepancies and report exact environments, splits and seeds |
+| Reproducibility | Re-run the notebook with a cross-fitted hand-off on the corrected clock, so that its Phase 2 agent, router and policy outputs and the demo's prediction files match `redo/` |
 
 ## 12. Technical interview preparation
 

@@ -22,6 +22,12 @@ Author: Lau Wen Jun
 
 MOLOA follows a residential mortgage through its full lifecycle: **origination** at month 0, **early monitoring** at month 6, and **distress intervention** at the first 60+ days-past-due event. It is evaluated on the Freddie Mac Single-Family Loan-Level Dataset (SFLLD) 2022.
 
+> **Correction, December 2026.** The Phase 2 and Phase 3 figures first published here (a month-six Cox
+> concordance of 0.9707 and a +25.3-point effect of loan modification) were artefacts of label leakage and of a
+> loan-age field that restarts when a loan is modified. Both phases were redone from the raw files. The
+> corrected results are below, and **[redo/REPORT.md](redo/REPORT.md)** has the full account. The notebook has
+> not been re-run, and the Phase 2 and Phase 3 values in the demos come from the original pipeline.
+
 ## Detailed research and engineering case study
 
 For the research background, objectives, three-phase architecture, specialist agents, technical terms (LAR, CAN, AEL, Cox survival, KalmanHD, IPTW and CATE), evidence, limitations and technical interview explanations, read **[PROJECT_CASE_STUDY.md](PROJECT_CASE_STUDY.md)**. The case study distinguishes recorded research predictions from the approximate What-if demo, and observational treatment-effect estimates from proven interventions.
@@ -66,10 +72,11 @@ MOLOA addresses each with one phase.
 |-------|---------|--------------|----------------|
 | **Phase 1 — Origination** | Month 0 | Decomposed credit decisioning across 5 domain agents | Learned Agent Router (LAR), Conflict Arbitration Network (CAN), Adaptive Escalation Logic (AEL) |
 | **Phase 2 — Early Monitoring** | Month 6 | Survival modelling with lifecycle carry-forward | Cox proportional-hazards model, KalmanHD trajectory features |
-| **Phase 3 — Distress Intervention** | First 60+DPD | Causal effect of loan modification | IPTW Average Treatment Effect, T-learner CATE |
+| **Phase 3 — Distress Intervention** | First 60+DPD | Effect of entering a modification trial plan | Sequential target-trial emulation, propensity weighting with a doubly robust check |
 
 The Phase 1 routed probability is carried forward as an explicit feature into
-Phase 2 — the lifecycle hand-off, not just a boundary.
+Phase 2 — the lifecycle hand-off, not just a boundary. In the redo the carried-forward
+score is cross-fitted, so no loan's own outcome reaches its score.
 
 ## Headline results
 
@@ -88,13 +95,22 @@ Evaluated on 50,000 loans, 1.82% default prevalence (1:54 class imbalance),
 - CAN disagreement detection: AUC **0.9819**
 - AEL cost-optimal escalation: **21.8%** of applications
 
-**Phase 2 — survival.** Cox concordance **0.9707 ± 0.0026** (5-fold CV). The Phase 1
-LAR probability carries forward at coefficient +2.180, p < 6×10⁻²⁶⁰. KalmanHD
-residual significant at p < 1.3×10⁻⁹. Phases 1 and 2 agree on 96.91% of month-6 loans.
+**Phase 2 — survival (redone).** Month-six Cox concordance **0.826 ± 0.012** (three repeats
+of 5-fold CV; 48,889 loans still at risk at month six, 793 defaults in months 7–24),
+against 0.788 from origination data alone. The riskiest 5% of loans at month six hold 36%
+of the later defaults, against 23% from origination data alone. KalmanHD features add
+under 0.002 overall and lift concordance from 0.79 to 0.84 among loans already late by
+month six. The first-published 0.9707 was label leakage.
 
-**Phase 3 — causal.** IPTW Average Treatment Effect of modification on six-month
-cure: **+25.3 pp** (95% bootstrap CI [+17.3, +31.7]), propensity model AUC 0.94.
-T-learner shows substantial heterogeneity (41.6% of loans have a CI excluding zero).
+**Phase 3 — causal (redone).** A sequential target-trial emulation of entering a
+modification trial plan. Loans that enter are current or paid off **+12.3 pp** more often
+six months later (95% CI [+8.1, +16.5]), when a completed plan has just set the loan to
+current, and **+5.0 pp** more often at twelve months ([−1.4, +11.4]; 295 entrants, 3,467
+comparison loan-months). A lasting effect is not established, and a T-learner finds no
+loans that benefit more. The first-published +25.3 pp came from the restarting loan-age
+field: the same definitions on a corrected clock give −27.9 pp.
+
+What was wrong, each correction and every check: [redo/REPORT.md](redo/REPORT.md).
 
 Inference: 3.60 ms per loan, ~91,000 loans/sec on a Colab T4.
 
@@ -111,6 +127,11 @@ Inference: 3.60 ms per loan, ~91,000 loans/sec on a Colab T4.
 
 Three ways to see MOLOA in action. All run without a GPU and are robust to
 library-version differences.
+
+> **Note.** The Phase 2 and Phase 3 values these demos show (updated probabilities, Cox
+> hazards, treatment effects and recommended actions) come from the original pipeline,
+> before the December 2026 redo. They illustrate the lifecycle trace; they are not current
+> results, and the redo does not support per-loan treatment recommendations.
 
 ### 1. `predict.py` — score an applicant across all three phases
 
@@ -170,7 +191,9 @@ Phase 3 distress path.
 ## Reproducing the full pipeline
 
 The demos above run on their own. To rebuild everything from the raw data, run the
-notebook end-to-end on Google Colab (T4 GPU recommended).
+notebook end-to-end on Google Colab (T4 GPU recommended). To reproduce the redone Phase 2
+and Phase 3 results, run the three scripts in [`redo/`](redo/README.md) on the same two
+files; they need no GPU.
 
 The Freddie Mac SFLLD is **not redistributable**, so the raw files are not in this
 repository. Obtain them yourself (free):
@@ -212,6 +235,12 @@ repository. Obtain them yourself (free):
 ├── applicant_weak.json               # Example high-risk applicant for predict.py
 ├── notebook/
 │   └── MOLOA_full_pipeline.ipynb     # End-to-end: Phases 0+1+2+3
+├── redo/                             # Phases 2 and 3 redone (December 2026)
+│   ├── REPORT.md                     # What was wrong, the corrected results, every check
+│   ├── moloa_build.py                # Raw files -> loan-month panel on a corrected clock
+│   ├── moloa_phase2.py               # Month-six Cox model, one correction at a time
+│   ├── moloa_phase3.py               # Modification: sequential target-trial emulation
+│   └── results_phase*.json           # Output of the reported runs
 ├── results/
 │   ├── phase1_benchmark_results.csv  # 10-model benchmark (single split)
 │   ├── phase1_benchmark_cv_folds.csv # 5-fold cross-validation AUC

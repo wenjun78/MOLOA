@@ -615,6 +615,12 @@ main {
 }
 .honesty li:last-child { border-bottom: none; }
 .honesty li strong { color: var(--accent); font-weight: 600; }
+.correction {
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  padding: 14px 20px; margin-bottom: 28px;
+  font-size: 13.5px; line-height: 1.55; color: var(--ink);
+}
+.correction strong { color: var(--accent); font-weight: 600; }
 
 footer {
   border-top: 1px solid var(--rule);
@@ -668,6 +674,8 @@ footer {
 </div>
 
 <main>
+
+<div class="correction"><strong>Correction, December 2026.</strong> Phases 2 and 3 were redone from the raw files: the month-six concordance is 0.83, not 0.97, and entering a modification trial plan is followed by +5 points more loans current or paid off at twelve months, not +25. The Phase 2 and Phase 3 values shown for individual loans and in the What-if tab come from the original pipeline and illustrate the interface; they are not current results.</div>
 
 <!-- ─────────── REAL LOAN MODE ─────────── -->
 <div class="panel active" id="panel-real">
@@ -850,8 +858,8 @@ footer {
         <div><div class="agent-name">InterventionAgent</div><div class="agent-tag">T-learner + IPTW</div></div>
         <div class="agent-body">
           <p>For each distressed loan, estimates the conditional average treatment effect (CATE) of modification on cure probability. Recommends MODIFY · FORBEAR · SPECIALIST review.</p>
-          <p>Two underlying XGBoost models — one trained on modified loans, one on non-modified. CATE = P(cure | modify) − P(cure | no modify). Inverse-propensity-weighted to correct for severe selection bias (servicers don't randomly modify; propensity AUC = 0.94).</p>
-          <p class="note">95% bootstrap CI on the population ATE: <strong>+25.3pp [+17.3, +31.7]</strong> cure-rate increase from modification. n=2,256 distressed, n=201 treated — pilot-study scale.</p>
+          <p>Two underlying XGBoost models — one trained on modified loans, one on non-modified. CATE = P(cure | modify) − P(cure | no modify). Inverse-propensity-weighted to correct for severe selection bias (servicers don't randomly modify).</p>
+          <p class="note">Redone in December 2026. The first-published population effect of +25.3pp came from a loan-age field that restarts when a loan is modified. On a corrected clock, entering a modification trial plan is followed by <strong>+12.3pp</strong> more loans current or paid off at six months [+8.1, +16.5] and <strong>+5.0pp</strong> at twelve [−1.4, +11.4]; n=295 entrants, 3,467 comparison loan-months. A T-learner finds no loans that benefit more, so the per-loan effects and recommendations in this demo are not supported by the redo.</p>
         </div>
       </div>
     </div>
@@ -960,17 +968,18 @@ footer {
   <div class="metric-grid">
     <div class="metric"><div class="label">Phase 1 LAR AUC</div><div class="num">0.<em>77</em></div><div class="meta">Test set; entropy-regularized</div></div>
     <div class="metric"><div class="label">Gate Entropy</div><div class="num">81<em>%</em></div><div class="meta">of maximum across 5 specialists</div></div>
-    <div class="metric"><div class="label">Phase 2 AUC</div><div class="num">0.<em>96</em></div><div class="meta">LAR-P2 multi-agent monitoring head</div></div>
-    <div class="metric"><div class="label">Cox C-index</div><div class="num">0.<em>97</em></div><div class="meta">5-fold CV: 0.9707 ± 0.0026</div></div>
-    <div class="metric"><div class="label">Phase 3 ATE</div><div class="num"><em>+25</em><small>pp</small></div><div class="meta">[+17.3, +31.7] 95% bootstrap CI</div></div>
-    <div class="metric"><div class="label">Selection Bias</div><div class="num">0.<em>94</em></div><div class="meta">Propensity LR AUC; severe</div></div>
+    <div class="metric"><div class="label">Month-6 Lift</div><div class="num">+0.<em>04</em></div><div class="meta">Concordance over origination data alone (0.788)</div></div>
+    <div class="metric"><div class="label">Cox C-index</div><div class="num">0.<em>83</em></div><div class="meta">Redone; 3×5-fold CV: 0.826 ± 0.012</div></div>
+    <div class="metric"><div class="label">Phase 3 Effect</div><div class="num"><em>+5</em><small>pp</small></div><div class="meta">Redone; 12 months after plan entry [−1.4, +11.4]</div></div>
+    <div class="metric"><div class="label">Selection</div><div class="num">0.<em>82</em></div><div class="meta">Propensity AUC, cross-fitted; balanced after weighting</div></div>
   </div>
 
   <div class="honesty">
     <h3>Honest scope</h3>
     <ul>
       <li><strong>CAN failure mode.</strong> Conflict Arbitration Network collapses under 1:54 class imbalance (AUC 0.50–0.52). Reported as a negative architectural result.</li>
-      <li><strong>n=201 treatment group.</strong> Phase 3 is a pilot study; per-loan CATE estimates have wide bootstrap CIs.</li>
+      <li><strong>Phases 2 and 3 redone.</strong> The first-published 0.9707 concordance and +25.3pp effect were artefacts of label leakage and of a loan-age field that restarts when a loan is modified. The tiles above show the redone figures; per-loan Phase 2 and Phase 3 values elsewhere in this demo still come from the original pipeline.</li>
+      <li><strong>Phase 3 is observational.</strong> A borrower enters a plan by accepting an offer and making a payment; nothing in the data records why. The twelve-month interval includes zero.</li>
       <li><strong>2022 vintage.</strong> 3.5-year performance window; late-emerging defaults beyond month 24 are not captured.</li>
       <li><strong>No demographic fairness audit.</strong> Freddie Mac SFLLD does not publish race, sex, or age. Fairness analysis pivots to geographic and credit-band disparate impact.</li>
     </ul>

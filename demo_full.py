@@ -152,6 +152,9 @@ def show(loan, p1, p2, p3):
     else:
         print("  (loan never became distressed — no intervention needed)")
 
+    print("\n  Note: Phase 2 and Phase 3 values come from the original pipeline. Both phases were")
+    print("  redone in December 2026 (redo/REPORT.md); the redo does not support per-loan")
+    print("  treatment recommendations.")
     print("\n" + BAR)
     print("  End of lifecycle trace.")
     print(BAR)
