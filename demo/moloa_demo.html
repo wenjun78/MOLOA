@@ -675,7 +675,7 @@ footer {
 
 <main>
 
-<div class="correction"><strong>Correction, December 2026.</strong> Phases 2 and 3 were redone from the raw files: the month-six concordance is 0.83, not 0.97, and entering a modification trial plan is followed by +5 points more loans current or paid off at twelve months, not +25. The Phase 2 and Phase 3 values shown for individual loans and in the What-if tab come from the original pipeline and illustrate the interface; they are not current results.</div>
+<div class="correction"><strong>Correction, December 2026.</strong> Phases 2 and 3 were redone from the raw files: the month-six concordance is 0.83, and entering a modification trial plan is followed by +5 points more loans current or paid off at twelve months. The Phase 2 and Phase 3 values shown for individual loans and in the What-if tab come from the original pipeline and illustrate the interface; they are not current results.</div>
 
 <!-- ─────────── REAL LOAN MODE ─────────── -->
 <div class="panel active" id="panel-real">
@@ -859,7 +859,7 @@ footer {
         <div class="agent-body">
           <p>For each distressed loan, estimates the conditional average treatment effect (CATE) of modification on cure probability. Recommends MODIFY · FORBEAR · SPECIALIST review.</p>
           <p>Two underlying XGBoost models — one trained on modified loans, one on non-modified. CATE = P(cure | modify) − P(cure | no modify). Inverse-propensity-weighted to correct for severe selection bias (servicers don't randomly modify).</p>
-          <p class="note">Redone in December 2026. The first-published population effect of +25.3pp came from a loan-age field that restarts when a loan is modified. On a corrected clock, entering a modification trial plan is followed by <strong>+12.3pp</strong> more loans current or paid off at six months [+8.1, +16.5] and <strong>+5.0pp</strong> at twelve [−1.4, +11.4]; n=295 entrants, 3,467 comparison loan-months. A T-learner finds no loans that benefit more, so the per-loan effects and recommendations in this demo are not supported by the redo.</p>
+          <p class="note">Redone in December 2026: the first-published population effect came from a loan-age field that restarts when a loan is modified. On a corrected clock, entering a modification trial plan is followed by <strong>+12.3pp</strong> more loans current or paid off at six months [+8.1, +16.5] and <strong>+5.0pp</strong> at twelve [−1.4, +11.4]; n=295 entrants, 3,467 comparison loan-months. A T-learner finds no loans that benefit more, so the per-loan effects and recommendations in this demo are not supported by the redo.</p>
         </div>
       </div>
     </div>
@@ -978,7 +978,7 @@ footer {
     <h3>Honest scope</h3>
     <ul>
       <li><strong>CAN failure mode.</strong> Conflict Arbitration Network collapses under 1:54 class imbalance (AUC 0.50–0.52). Reported as a negative architectural result.</li>
-      <li><strong>Phases 2 and 3 redone.</strong> The first-published 0.9707 concordance and +25.3pp effect were artefacts of label leakage and of a loan-age field that restarts when a loan is modified. The tiles above show the redone figures; per-loan Phase 2 and Phase 3 values elsewhere in this demo still come from the original pipeline.</li>
+      <li><strong>Phases 2 and 3 redone.</strong> The first-published concordance and modification effect were artefacts of label leakage and of a loan-age field that restarts when a loan is modified. The tiles above show the redone figures; per-loan Phase 2 and Phase 3 values elsewhere in this demo still come from the original pipeline.</li>
       <li><strong>Phase 3 is observational.</strong> A borrower enters a plan by accepting an offer and making a payment; nothing in the data records why. The twelve-month interval includes zero.</li>
       <li><strong>2022 vintage.</strong> 3.5-year performance window; late-emerging defaults beyond month 24 are not captured.</li>
       <li><strong>No demographic fairness audit.</strong> Freddie Mac SFLLD does not publish race, sex, or age. Fairness analysis pivots to geographic and credit-band disparate impact.</li>
