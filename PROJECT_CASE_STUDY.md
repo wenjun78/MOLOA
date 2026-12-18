@@ -220,11 +220,11 @@ Other results **reported in the README**:
 
 - CAN disagreement-detection AUC **0.9819**; the exact label construction and separation from training leakage should be checked before drawing broader conclusions.
 - AEL escalates **21.8%** of applications under the modelled cost assumptions.
-- Phase 2 Cox C-index: first published as **0.9707 ± 0.0026**; **redone: 0.826 ± 0.012** over three repeats of five folds (origination data alone: 0.788). The scrutiny this document asked for found target leakage (the Phase 1 score was fitted on the loans it scored), cohort selection (loans already in default stayed in) and a loan-age field that restarts when a loan is modified.
-- Phase 3: first published as an IPTW cure ATE of **+25.3 percentage points**; **redone: +12.3 points** current or paid off six months after entering a modification trial plan (95% interval +8.1 to +16.5) and **+5.0** at twelve months (−1.4 to +11.4). The first figure came from the restarting loan-age field; the same definitions on a corrected clock give −27.9 points. **Still an observational estimate, not demonstrated causal benefit or a treatment recommendation.**
+- Phase 2 Cox C-index, **redone: 0.826 ± 0.012** over three repeats of five folds (origination data alone: 0.788). In the first-published figure, the scrutiny this document asked for found target leakage (the Phase 1 score was fitted on the loans it scored), cohort selection (loans already in default stayed in) and a loan-age field that restarts when a loan is modified.
+- Phase 3, **redone: +12.3 points** current or paid off six months after entering a modification trial plan (95% interval +8.1 to +16.5) and **+5.0** at twelve months (−1.4 to +11.4). The first-published IPTW cure effect came from the restarting loan-age field; the same definitions on a corrected clock give −27.9 points. **Still an observational estimate, not demonstrated causal benefit or a treatment recommendation.**
 - The README reports an inference benchmark, but [`results/phase1_inference_speed.csv`](results/phase1_inference_speed.csv) measures multiple batch sizes; throughput estimates on a Colab environment should not be described as production service capacity.
 
-**Documentation discrepancy, resolved:** the notebook's Phase 3 discussion mentioned an adjusted effect of about +5 to +20 pp and a propensity AUC around 0.89, while the README reported +25.3 pp and 0.94. All four figures are superseded by the December 2026 redo ([redo/REPORT.md](redo/REPORT.md)).
+**Documentation discrepancy, resolved:** the notebook's Phase 3 discussion mentioned an adjusted effect of about +5 to +20 pp and a propensity AUC around 0.89, while the README reported a larger effect and 0.94. All four figures are superseded by the December 2026 redo ([redo/REPORT.md](redo/REPORT.md)).
 
 ### Negative / mixed findings worth discussing
 

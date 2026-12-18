@@ -22,8 +22,8 @@ Author: Lau Wen Jun
 
 MOLOA follows a residential mortgage through its full lifecycle: **origination** at month 0, **early monitoring** at month 6, and **distress intervention** at the first 60+ days-past-due event. It is evaluated on the Freddie Mac Single-Family Loan-Level Dataset (SFLLD) 2022.
 
-> **Correction, December 2026.** The Phase 2 and Phase 3 figures first published here (a month-six Cox
-> concordance of 0.9707 and a +25.3-point effect of loan modification) were artefacts of label leakage and of a
+> **Correction, December 2026.** The Phase 2 and Phase 3 figures first published here (the month-six Cox
+> concordance and the effect of loan modification) were artefacts of label leakage and of a
 > loan-age field that restarts when a loan is modified. Both phases were redone from the raw files. The
 > corrected results are below, and **[redo/REPORT.md](redo/REPORT.md)** has the full account. The notebook has
 > not been re-run, and the Phase 2 and Phase 3 values in the demos come from the original pipeline.
@@ -100,14 +100,14 @@ of 5-fold CV; 48,889 loans still at risk at month six, 793 defaults in months 7�
 against 0.788 from origination data alone. The riskiest 5% of loans at month six hold 36%
 of the later defaults, against 23% from origination data alone. KalmanHD features add
 under 0.002 overall and lift concordance from 0.79 to 0.84 among loans already late by
-month six. The first-published 0.9707 was label leakage.
+month six. The first-published figure was label leakage.
 
 **Phase 3 — causal (redone).** A sequential target-trial emulation of entering a
 modification trial plan. Loans that enter are current or paid off **+12.3 pp** more often
 six months later (95% CI [+8.1, +16.5]), when a completed plan has just set the loan to
 current, and **+5.0 pp** more often at twelve months ([−1.4, +11.4]; 295 entrants, 3,467
 comparison loan-months). A lasting effect is not established, and a T-learner finds no
-loans that benefit more. The first-published +25.3 pp came from the restarting loan-age
+loans that benefit more. The first-published effect came from the restarting loan-age
 field: the same definitions on a corrected clock give −27.9 pp.
 
 What was wrong, each correction and every check: [redo/REPORT.md](redo/REPORT.md).
