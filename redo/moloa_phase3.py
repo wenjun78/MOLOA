@@ -4,8 +4,8 @@
 
 PANEL and MASTER_V2 are written by moloa_build.py.
 
-Part 1 reproduces the published comparison before weighting (+24.9 points; the published weighted figure is
-+25.3) and reruns the very same definitions on a clock that does not restart. Part 2 replaces the design.
+Part 1 reproduces the published comparison before weighting (+24.9 points) and reruns the very same definitions
+on a clock that does not restart. Part 2 replaces the design.
 
 What was wrong with the published design:
   * The file's loan-age field restarts at 0 in the month of a modification. Windows keyed on it therefore mixed a

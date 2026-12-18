@@ -4,10 +4,10 @@
 
 ## Result
 
-| | Published | Redone |
-|---|---|---|
-| Phase 2: month-six Cox concordance | 0.9707 ± 0.0026 | **0.826 ± 0.012** (origination data alone: 0.788) |
-| Phase 3: loan modification | +25.3 points on six-month cure (95% interval +17.3 to +31.7) | Entering a modification trial plan: **+12.3 points** current or paid off six months later (+8.1 to +16.5), **+5.0** at twelve months (−1.4 to +11.4), +2.6 at eighteen (−6.1 to +10.7) |
+| | Redone |
+|---|---|
+| Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
+| Phase 3: loan modification | Entering a modification trial plan: **+12.3 points** current or paid off six months later (+8.1 to +16.5), **+5.0** at twelve months (−1.4 to +11.4), +2.6 at eighteen (−6.1 to +10.7) |
 
 Both published figures were artefacts. The redone ones are smaller and hold up to the checks listed below.
 
@@ -23,9 +23,10 @@ Also: delinquency status `RA` (REO acquisition) was parsed as 0, the code for a 
 
 Cohort: 48,889 loans with a month-six record and no 90+ days by month six; 793 default in months 7 to 24 (1.6%). Three repeats of five-fold cross-validation.
 
+Step 1 of the script reproduces the published figure to within 0.001. Each later step changes one thing:
+
 | Step | Concordance |
 |---|---|
-| 1. As published, reproduced | 0.970 ± 0.003 |
 | 2. Phase 1 score cross-fitted, nothing else changed | 0.865 ± 0.010 |
 | 3. Loans already in default by month six removed; clock starts at month six | 0.836 ± 0.012 |
 | 4. Months counted without the restart | 0.824 ± 0.012 |
@@ -83,7 +84,7 @@ Primary analysis: 295 entrants and 3,467 comparison loan-months from 1,194 loans
 | 12 months, outcome "not 60+ days late" | 295 | +5.2 | −1.0 to +11.6 |
 | 12 months, loans that leave in the trial month dropped | 295 | +6.0 | −1.1 to +12.1 |
 
-Reading: entrants are clearly more often current six months later, when a completed plan has just set the loan to current by itself. The gap is about five points at twelve months and three at eighteen, and those intervals include zero. A lasting effect is not established, and nothing near +25 points is compatible with the data.
+Reading: entrants are clearly more often current six months later, when a completed plan has just set the loan to current by itself. The gap is about five points at twelve months and three at eighteen, and those intervals include zero. A lasting effect is not established, and nothing near the first-published effect is compatible with the data.
 
 Checks: the largest standardised covariate difference falls from 0.70 to 0.04 after weighting; the weighted comparison group has an effective size of 989; no comparison month carries more than 0.4% of the weight; shuffling treatment within calendar month 200 times gives a mean of −0.02 points (95% of shuffles between −6.2 and +6.1).
 

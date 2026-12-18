@@ -6,7 +6,7 @@ MASTER_V2 is written by moloa_build.py (corrected clock). SAVED_MASTER is the ta
 PUBLISHED_PHASE1 the hand-off file it wrote in B13 (demo/phase1_predictions.parquet); both are read only to
 reproduce the published figure and to show what each correction changes.
 
-Four things were wrong in the published 0.9707, and they are removed one at a time:
+Four things were wrong in the published figure, and they are removed one at a time:
   1. Label leakage. B13 re-fits the Phase 1 models on all 50,000 loans and scores those same loans, so the score
      handed to Phase 2 carries each loan's own label; the Phase 2 cross-validation cannot see it because the
      score is fixed before the folds are drawn. Here the score is cross-fitted: a loan's score always comes from
