@@ -14,6 +14,12 @@ record plus the calendar months since that record, which never restarts.
 
 The second correction: delinquency status "RA" (REO acquisition) is a terminal default state. The notebook's
 parser turns it into 0, the code for a current loan.
+
+Both file layouts are read: the one before Release 47 (32 and 32 fields) and the one from Release 47, July 2026
+(31 and 35 fields), mapped by Freddie Mac's disclosure changes. In the newer layout the servicer name and the
+mortgage-insurance cancellation indicator moved to the monthly file, the current-period payment-deferral flag
+is "C" (read here as the earlier "Y"), and a delinquency status of "XX" means not available. "XX" is kept as
+missing and must sit on a loan's first record. The loan-age field restarts at a modification in both layouts.
 """
 
 from __future__ import annotations
@@ -40,26 +46,49 @@ SVCG_COLS = [
     "ZERO_BALANCE_REMOVAL_UPB", "DELINQUENT_ACCRUED_INTEREST", "DELINQUENCY_DUE_TO_DISASTER",
     "BORROWER_ASSISTANCE_STATUS_CODE", "MONTHLY_MODIFICATION_COST", "INTEREST_BEARING_UPB",
 ]  # fmt: skip
+# Release 47 on: two fields left the origination file and one was added; three were appended to the monthly file.
+ORIG_COLS_R47 = [c for c in ORIG_COLS if c not in ("SERVICER_NAME", "MI_CANCELLATION")] + ["VANTAGE_SCORE"]
+SVCG_COLS_R47 = SVCG_COLS + ["MI_CANCELLATION", "SERVICER_NAME", "BANKRUPTCY_CRAMDOWN_COSTS"]
 REO = 99  # days-past-due bucket used for REO acquisition
 
 
+def layout(path: str, before: list[str], release_47: list[str]) -> tuple[list[str], bool]:
+    """The column names for a file, chosen by its number of fields, and whether it is the Release 47 layout."""
+    with open(path) as fh:
+        fields = fh.readline().count("|") + 1
+    if fields == len(before):
+        return before, False
+    if fields == len(release_47):
+        return release_47, True
+    raise ValueError(f"{path} has {fields} fields; expected {len(before)} (before Release 47) or {len(release_47)}")
+
+
 def read_panel(path: str) -> pd.DataFrame:
-    s = pd.read_csv(path, sep="|", header=None, names=SVCG_COLS, dtype=str, na_values=[""], keep_default_na=False)
+    names, release_47 = layout(path, SVCG_COLS, SVCG_COLS_R47)
+    s = pd.read_csv(path, sep="|", header=None, names=names, dtype=str, na_values=[""], keep_default_na=False)
     p = pd.DataFrame({"LOAN_SEQ_NO": s["LOAN_SEQ_NO"], "PERIOD": s["MONTHLY_REPORTING_PERIOD"].astype(int)})
     p["FILE_AGE"] = pd.to_numeric(s["LOAN_AGE"], errors="raise").astype(int)
     status = s["DELINQUENCY_STATUS"].fillna("").str.strip()
     number = pd.to_numeric(status, errors="coerce")
-    unknown = number.isna() & ~status.isin(["RA"])
+    not_available = (status == "XX") & release_47
+    unknown = number.isna() & ~status.isin(["RA"]) & ~not_available
     if unknown.any():
         raise ValueError(f"unexpected delinquency status values: {status[unknown].unique()[:5]}")
-    p["DPD"] = np.where(status == "RA", REO, number.fillna(0)).astype(int)  # 0 current, 1 = 30-59 days, ...
+    if not_available.any():  # kept as missing, so the column holds decimals
+        p["DPD"] = np.where(status == "RA", REO, number.where(not_available, number.fillna(0)))
+    else:
+        p["DPD"] = np.where(status == "RA", REO, number.fillna(0)).astype(int)  # 0 current, 1 = 30-59 days, ...
     p["UPB"] = pd.to_numeric(s["CURRENT_UPB"], errors="coerce")
     p["ELTV"] = pd.to_numeric(s["ESTIMATED_LOAN_TO_VALUE"], errors="coerce")
     p["RATE"] = pd.to_numeric(s["CURRENT_INT_RATE"], errors="coerce")
     for src, dst in (("MODIFICATION_FLAG", "MOD"), ("DEFERRED_PAYMENT_PLAN", "DEFERRAL"), ("ZERO_BALANCE_CODE", "ZB"),
                      ("BORROWER_ASSISTANCE_STATUS_CODE", "ASSIST"), ("DELINQUENCY_DUE_TO_DISASTER", "DISASTER")):  # fmt: skip
         p[dst] = s[src].fillna("").str.strip()
+    if release_47:
+        p["DEFERRAL"] = p["DEFERRAL"].replace({"C": "Y"})
     p = p.sort_values(["LOAN_SEQ_NO", "PERIOD"]).reset_index(drop=True)
+    if (p["DPD"].isna() & (p.groupby("LOAN_SEQ_NO").cumcount() > 0)).any():
+        raise ValueError("a delinquency status that is not available on a record other than a loan's first")
     p["MIDX"] = (p["PERIOD"] // 100) * 12 + p["PERIOD"] % 100
     g = p.groupby("LOAN_SEQ_NO")
     if not (g["MIDX"].diff().dropna() == 1).all():
@@ -69,7 +98,8 @@ def read_panel(path: str) -> pd.DataFrame:
 
 
 def build_master(orig_path: str, p: pd.DataFrame) -> pd.DataFrame:
-    orig = pd.read_csv(orig_path, sep="|", header=None, names=ORIG_COLS, dtype=str, na_values=[""])
+    names, release_47 = layout(orig_path, ORIG_COLS, ORIG_COLS_R47)
+    orig = pd.read_csv(orig_path, sep="|", header=None, names=names, dtype=str, na_values=[""])
     if orig["LOAN_SEQ_NO"].duplicated().any():
         raise ValueError("duplicate loans in the origination file")
     g = p.groupby("LOAN_SEQ_NO")
@@ -98,9 +128,13 @@ def build_master(orig_path: str, p: pd.DataFrame) -> pd.DataFrame:
     t["M6_MONTHS_SINCE_LATE"] = (6 - last_late).reindex(t.index).fillna(6)  # 0 = late in month six itself
     t["M6_ASSISTED"] = w[(w["ASSIST"] != "") | (w["DEFERRAL"] != "")].groupby("LOAN_SEQ_NO").size().reindex(t.index).notna().astype(int)
     t["M6_DISASTER"] = w[w["DISASTER"] == "Y"].groupby("LOAN_SEQ_NO").size().reindex(t.index).notna().astype(int)
+    no_record = ~orig["LOAN_SEQ_NO"].isin(t.index)
+    if no_record.any():
+        if not release_47:
+            raise ValueError("a loan in the origination file has no monthly record")
+        print(f"{int(no_record.sum())} loans in the origination file have no monthly record and are left out")
+        orig = orig[~no_record]
     m = orig.merge(t.reset_index(), on="LOAN_SEQ_NO", how="left", validate="one_to_one")
-    if m["LAST_AGE"].isna().any():
-        raise ValueError("a loan in the origination file has no monthly record")
     return m
 
 
@@ -136,9 +170,12 @@ if __name__ == "__main__":
     master = build_master(orig_path, panel)
     panel.to_parquet(out / "panel.parquet", index=False)
     master.to_parquet(out / "master_v2.parquet", index=False)
-    restarted = panel.loc[panel["FILE_AGE"] != panel["AGE"], "LOAN_SEQ_NO"].nunique()
+    step = panel.groupby("LOAN_SEQ_NO")["FILE_AGE"].diff()
+    restarted = panel.loc[step < 0, "LOAN_SEQ_NO"].nunique()
+    stalled = panel.loc[step == 0, "LOAN_SEQ_NO"].nunique()
     print(f"panel: {len(panel):,} loan-months, {panel['LOAN_SEQ_NO'].nunique():,} loans, {panel['PERIOD'].min()} to {panel['PERIOD'].max()}")
-    print(f"loans whose file age restarts: {restarted}; REO acquisition months: {(panel['DPD'] == REO).sum()}")
+    print(f"loans whose file age restarts: {restarted}; whose file age stands still for a month: {stalled}; "
+          f"REO acquisition months: {(panel['DPD'] == REO).sum()}; status not available: {int(panel['DPD'].isna().sum())}")
     print(f"master: {master.shape}; 90+ days within 24 months: {master['EVER_90DPD_24MO'].sum()}; observed at month six: {master['OBSERVED_AT_M6'].sum()}")
     print(f"first 60+ days ever: {master['FIRST_60'].notna().sum()}; modified ever: {master['FIRST_MOD'].notna().sum()}")
     if len(sys.argv) > 4:

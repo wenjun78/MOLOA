@@ -31,6 +31,10 @@ The redone design is a sequential target-trial emulation:
 
 What it still cannot do: a borrower enters a plan by accepting an offer and making a payment, and the data hold
 no income, hardship or contact history. The estimate adjusts for what is recorded and nothing else.
+
+moloa_phase3_years.py pools several origination years through the same functions. Two things then differ, and
+neither changes a single-year run: a loan's follow-up is judged against the last month of its own file
+(END_MIDX), and the models get an indicator for each origination year after the first (VINTAGE).
 """
 
 from __future__ import annotations
@@ -51,6 +55,17 @@ from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore", category=FutureWarning)
 GOOD_EXIT, BAD_EXIT, UNKNOWN_EXIT = {"01", "16"}, {"02", "03", "09", "15"}, {"96"}
 REO = 99
+RUNS = {
+    "primary: current or paid off 12 months later": dict(horizon=12),
+    "6 months later": dict(horizon=6),
+    "18 months later": dict(horizon=18),
+    "12 months, 90+ days late the month before": dict(horizon=12, min_dpd=3),
+    "12 months, forbearance and repayment-plan months kept": dict(horizon=12, exclude_plans=False),
+    "12 months, repurchased loans counted against": dict(horizon=12, repurchase="bad"),
+    "12 months, outcome: not 60+ days late (or paid off)": dict(horizon=12, outcome="not_60_plus"),
+    "12 months, loans that leave in the trial month dropped": dict(horizon=12, active_in_trial_month=True),
+    "6 months, loans that leave in the trial month dropped": dict(horizon=6, active_in_trial_month=True),
+}
 
 
 # --------------------------------------------------------------------------- part 1: the published comparison
@@ -98,6 +113,8 @@ def where_published_cures_came_from(p: pd.DataFrame, published: pd.DataFrame) ->
 def with_history(p: pd.DataFrame) -> pd.DataFrame:
     """Per loan-month, what was known at the end of the month before."""
     p = p.sort_values(["LOAN_SEQ_NO", "AGE"]).reset_index(drop=True)
+    if "END_MIDX" not in p:  # one file: every loan's data end in the same month
+        p["END_MIDX"] = p["MIDX"].max()
     g = p.groupby("LOAN_SEQ_NO", sort=False)
     p["DPD_L1"], p["DPD_L4"] = g["DPD"].shift(1), g["DPD"].shift(4)
     p["ASSIST_L1"] = g["ASSIST"].shift(1)
@@ -125,7 +142,7 @@ def state_after(p: pd.DataFrame, rows: pd.DataFrame, horizon: int) -> pd.DataFra
     exit_code = p[p["ZB"] != ""].set_index("LOAN_SEQ_NO")["ZB"]
     out = pd.DataFrame(index=rows.index)
     left = later["ZB"].fillna("").to_numpy() != ""  # the row at k+h is the loan's exit row
-    gone = later["DPD"].isna().to_numpy()  # no row at k+h: it left before
+    gone = later["ZB"].isna().to_numpy()  # no row at k+h: it left before
     out["EXIT"] = np.where(left, later["ZB"].fillna("").to_numpy(), np.where(gone, rows["LOAN_SEQ_NO"].map(exit_code).fillna("?").to_numpy(), ""))
     out["DPD_AFTER"] = np.where(left | gone, np.nan, later["DPD"].to_numpy())
     return out
@@ -134,9 +151,8 @@ def state_after(p: pd.DataFrame, rows: pd.DataFrame, horizon: int) -> pd.DataFra
 def build_trials(p: pd.DataFrame, m: pd.DataFrame, horizon: int, min_dpd: int = 2, exclude_plans: bool = True,
                  repurchase: str = "drop", outcome: str = "current_or_paid_off",
                  active_in_trial_month: bool = False) -> pd.DataFrame:  # fmt: skip
-    end = p["MIDX"].max()
     ok = (p["DPD_L1"] >= min_dpd) & (p["DPD_L1"] < REO) & (p["PRIOR_TRIAL"] == 0) & (p["PRIOR_MODIFIED"] == 0)
-    ok &= p["MIDX"] + horizon <= end
+    ok &= p["MIDX"] + horizon <= p["END_MIDX"]
     if exclude_plans:
         ok &= p["ASSIST_L1"] == ""
     if active_in_trial_month:  # a loan that leaves in month k cannot enter a plan in month k
@@ -147,6 +163,8 @@ def build_trials(p: pd.DataFrame, m: pd.DataFrame, horizon: int, min_dpd: int = 
         raise ValueError("a loan has no record at the horizon and no exit code")
     t["EXIT"], t["DPD_AFTER"] = s["EXIT"], s["DPD_AFTER"]
     active = t["EXIT"] == ""
+    if (active & t["DPD_AFTER"].isna()).any():
+        raise ValueError("a loan's delinquency status is not available at the horizon")
     if outcome == "current_or_paid_off":
         good = (active & (t["DPD_AFTER"] == 0)) | t["EXIT"].isin(GOOD_EXIT)
     elif outcome == "not_60_plus":  # current, 30 days late, or paid off
@@ -190,6 +208,9 @@ def design(t: pd.DataFrame) -> pd.DataFrame:
             col = col.fillna(col.median())
         X[name] = col
     X["calendar_sq"] = X["calendar"] ** 2
+    if "VINTAGE" in t:  # pooled years: an indicator for each origination year after the first
+        for year in sorted(t["VINTAGE"].unique())[1:]:
+            X[f"originated_{year}"] = (t["VINTAGE"] == year).astype(float)
     X["forbearance_before"] = (t["PRIOR_FORBEARANCE"] > 0).astype(float)
     X["forbearance_ended_recently"] = (t["MONTHS_SINCE_FORBEARANCE"] <= 3).fillna(False).astype(float)
     X["deferral_before"] = (t["PRIOR_DEFERRED"] > 0).astype(float)
@@ -379,11 +400,10 @@ def later_path(p: pd.DataFrame, t: pd.DataFrame, horizon: int) -> dict:
 
 def after_modification(p: pd.DataFrame) -> dict:
     """Descriptive only: where permanently modified loans stand afterwards."""
-    end = p["MIDX"].max()
     first = p[(p["MODIFIED"] == 1) & (p["PRIOR_MODIFIED"] == 0)]
     out = {"modified_loans": int(len(first))}
     for h in (6, 12, 18):
-        rows = first[first["MIDX"] + h <= end]
+        rows = first[first["MIDX"] + h <= first["END_MIDX"]]
         s = state_after(p, rows, h)
         active = s["EXIT"] == ""
         out[f"after_{h}_months"] = {
@@ -426,7 +446,7 @@ def main() -> None:
     first60 = p.drop_duplicates("LOAN_SEQ_NO").set_index("LOAN_SEQ_NO")["FIRST_60"]
     mod_lag = (mod_start - first60.reindex(mod_start.index)).dropna()
     lag = trial_start["LOAN_SEQ_NO"].map(mod_start) - trial_start["AGE"]
-    complete = trial_start["MIDX"] + 6 <= p["MIDX"].max()
+    complete = trial_start["MIDX"] + 6 <= trial_start["END_MIDX"]
 
     def among_distressed(flag: str) -> int:
         return int(len(set(p.loc[p[flag] == 1, "LOAN_SEQ_NO"]) & distressed))
@@ -448,19 +468,8 @@ def main() -> None:
     }
     print(json.dumps(res["what_happens_to_distressed_loans"], indent=1))
 
-    runs = {
-        "primary: current or paid off 12 months later": dict(horizon=12),
-        "6 months later": dict(horizon=6),
-        "18 months later": dict(horizon=18),
-        "12 months, 90+ days late the month before": dict(horizon=12, min_dpd=3),
-        "12 months, forbearance and repayment-plan months kept": dict(horizon=12, exclude_plans=False),
-        "12 months, repurchased loans counted against": dict(horizon=12, repurchase="bad"),
-        "12 months, outcome: not 60+ days late (or paid off)": dict(horizon=12, outcome="not_60_plus"),
-        "12 months, loans that leave in the trial month dropped": dict(horizon=12, active_in_trial_month=True),
-        "6 months, loans that leave in the trial month dropped": dict(horizon=6, active_in_trial_month=True),
-    }
     res["trials"] = {}
-    for name, kw in runs.items():
+    for name, kw in RUNS.items():
         t = build_trials(p, m, **kw)
         primary = name.startswith("primary")
         r = analyse(t, boot=args.boot if primary else max(200, args.boot // 4), detail=primary)
