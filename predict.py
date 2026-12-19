@@ -72,8 +72,8 @@ def approx_phase1(fico, dti, ltv, rate, upb, prop_type, fthb, occupancy, purpose
 # month six, of which 1.6% defaulted (90+ days late) in months 7 to 24.
 # ---------------------------------------------------------------------------
 
-TRIAL_PLAN_EVIDENCE = ("Across loans, entering a trial plan was followed by +12 points current or paid off\n"
-                       "  at six months [+8, +15] and +5 at twelve [+1, +10].")
+TRIAL_PLAN_EVIDENCE = ("Across loans, entering a trial plan was followed by +11 points current or paid off\n"
+                       "  at six months [+9, +13] and +6 at twelve [+4, +8].")
 
 
 def review_rule(m6):

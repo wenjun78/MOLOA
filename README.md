@@ -111,17 +111,18 @@ are distressed (AUC 0.51 for getting worse within six months). So every loan tha
 60+ days late goes to human review, not the highest-ranked first.
 
 **Phase 3 — evidence on trial plans (redone).** A sequential target-trial emulation of
-entering a modification trial plan, pooled over the 2022 to 2025 origination years. Loans
-that enter are current or paid off **+11.7 pp** more often six months later (95% CI
-[+8.3, +14.6]; 963 entrants), when a completed plan has just set the loan to
-current, and **+5.4 pp** more often at twelve months ([+1.1, +9.8]; 591 entrants,
-7,376 comparison loan-months). At eighteen months the gain cannot be told from zero
-(+1.5 [−3.8, +7.8]). On the 2022 sample alone the twelve-month interval included
-zero (+5.0 [−1.4, +11.4]); the plan for adding years was committed before the pooled
-estimate was computed. It is an observational estimate, and a T-learner cannot pick out
-the loans that benefit more, so MOLOA recommends no treatment for a single loan. The
-first-published effect came from the restarting loan-age field: the same definitions on a
-corrected clock give −27.9 pp.
+entering a modification trial plan, pooled over eight origination years (2018 to 2025).
+Loans that enter are current or paid off **+10.7 pp** more often six months later (95% CI
+[+8.7, +12.5]; 2,567 entrants), when a completed plan has just set the loan to current,
+**+6.1 pp** more often at twelve months ([+3.9, +8.3]; 2,074 entrants, 27,114 comparison
+loan-months) and +3.1 pp at eighteen ([+0.6, +5.6]), where one of two doubly robust checks
+reaches zero. The twelve-month effect is positive in each of the six years that can be
+estimated alone (+4.1 to +11.3) and does not differ between loans originated before
+and after 2022. On the 2022 sample alone its interval included zero (+5.0 [−1.4, +11.4]);
+the plan for adding years was committed before each pooled estimate was computed. It is
+an observational estimate, and a T-learner cannot pick out the loans that benefit more,
+so MOLOA recommends no treatment for a single loan. The first-published effect came from
+the restarting loan-age field: the same definitions on a corrected clock give −27.9 pp.
 
 What was wrong, each correction and every check: [redo/REPORT.md](redo/REPORT.md).
 
@@ -203,8 +204,8 @@ Phase 3 review.
 The demos above run on their own. To rebuild everything from the raw data, run the
 notebook end-to-end on Google Colab (T4 GPU recommended). To reproduce the redone Phase 2
 and Phase 3 results, run the scripts in [`redo/`](redo/README.md) on the same two
-files; they need no GPU. The pooled Phase 3 estimate also needs the 2023, 2024 and 2025
-samples.
+files; they need no GPU. The pooled Phase 3 estimate also needs the samples for 2018 to
+2021 and 2023 to 2025.
 
 The Freddie Mac SFLLD is **not redistributable**, so the raw files are not in this
 repository. Obtain them yourself (free):

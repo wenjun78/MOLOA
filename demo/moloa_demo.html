@@ -675,7 +675,7 @@ footer {
 
 <main>
 
-<div class="correction"><strong>Correction, December 2026.</strong> Phases 2 and 3 were redone from the raw files: the month-six concordance is 0.83, and entering a modification trial plan is followed by +5 points more loans current or paid off at twelve months (95% interval +1 to +10, four origination years pooled). Each loan's Phase 2 and Phase 3 values below now come from the redone analysis, on a clock that does not restart when a loan is modified. Phase 3 no longer recommends a treatment for a loan: it sends loans to human review.</div>
+<div class="correction"><strong>Correction, December 2026.</strong> Phases 2 and 3 were redone from the raw files: the month-six concordance is 0.83, and entering a modification trial plan is followed by +6 points more loans current or paid off at twelve months (95% interval +4 to +8, eight origination years pooled). Each loan's Phase 2 and Phase 3 values below now come from the redone analysis, on a clock that does not restart when a loan is modified. Phase 3 no longer recommends a treatment for a loan: it sends loans to human review.</div>
 
 <!-- ─────────── REAL LOAN MODE ─────────── -->
 <div class="panel active" id="panel-real">
@@ -868,8 +868,8 @@ footer {
       <div class="agent-row">
         <div><div class="agent-name">Trial-plan evidence</div><div class="agent-tag">Target-trial emulation</div></div>
         <div class="agent-body">
-          <p>What a reviewer can draw on. Across distressed loans, entering a modification trial plan was followed by <strong>+11.7pp</strong> more loans current or paid off at six months [+8.3, +14.6] and <strong>+5.4pp</strong> at twelve [+1.1, +9.8]; n=591 entrants, 7,376 comparison loan-months, origination years 2022 to 2025 pooled.</p>
-          <p class="note">The six-month gain is partly mechanical, because a completed plan sets the loan to current. About five points remain at twelve months, and at eighteen the gain cannot be told from zero. It is an observational estimate, and a T-learner cannot pick out the loans that benefit more. So MOLOA recommends no treatment for a single loan, and the InterventionAgent that did is withdrawn.</p>
+          <p>What a reviewer can draw on. Across distressed loans, entering a modification trial plan was followed by <strong>+10.7pp</strong> more loans current or paid off at six months [+8.7, +12.5] and <strong>+6.1pp</strong> at twelve [+3.9, +8.3]; n=2,074 entrants, 27,114 comparison loan-months, origination years 2018 to 2025 pooled.</p>
+          <p class="note">The six-month gain is partly mechanical, because a completed plan sets the loan to current. About six points remain at twelve months and about three at eighteen (+3.1pp [+0.6, +5.6], less secure). It is an observational estimate, and a T-learner cannot pick out the loans that benefit more. So MOLOA recommends no treatment for a single loan, and the InterventionAgent that did is withdrawn.</p>
         </div>
       </div>
     </div>
@@ -980,7 +980,7 @@ footer {
     <div class="metric"><div class="label">Gate Entropy</div><div class="num">81<em>%</em></div><div class="meta">of maximum across 5 specialists</div></div>
     <div class="metric"><div class="label">Month-6 Lift</div><div class="num">+0.<em>04</em></div><div class="meta">Concordance over origination data alone (0.788)</div></div>
     <div class="metric"><div class="label">Cox C-index</div><div class="num">0.<em>83</em></div><div class="meta">Redone; 3×5-fold CV: 0.826 ± 0.012</div></div>
-    <div class="metric"><div class="label">Phase 3 Effect</div><div class="num"><em>+5</em><small>pp</small></div><div class="meta">Redone; 12 months after plan entry [+1.1, +9.8]</div></div>
+    <div class="metric"><div class="label">Phase 3 Effect</div><div class="num"><em>+6</em><small>pp</small></div><div class="meta">Redone; 12 months after plan entry [+3.9, +8.3]</div></div>
     <div class="metric"><div class="label">Early Review</div><div class="num">37<em>%</em></div><div class="meta">Later defaults caught by flagging the riskiest 5% at month six</div></div>
   </div>
 
@@ -1211,7 +1211,7 @@ function renderRealLoan() {
             <div class="stat"><div class="label">Twelve Months Later</div><div class="val" style="font-size:14px;">${cap(d.state12)}</div></div>
           </div>
           ${decisionPill('HUMAN REVIEW')}
-          <div class="cross-phase-note">Every loan that reaches 60+ days late goes to a person; the month-six rank does not order these loans. MOLOA recommends no treatment for a single loan. Across loans, entering a trial plan was followed by +12 points current or paid off at six months [+8, +15] and +5 at twelve [+1, +10].</div>
+          <div class="cross-phase-note">Every loan that reaches 60+ days late goes to a person; the month-six rank does not order these loans. MOLOA recommends no treatment for a single loan. Across loans, entering a trial plan was followed by +11 points current or paid off at six months [+9, +13] and +6 at twelve [+4, +8].</div>
         </div>
       </div>
     `;
@@ -1393,7 +1393,7 @@ function updateWhatIf() {
       <div class="body">
         ${distressed ? `
           ${decisionPill('HUMAN REVIEW')}
-          <div class="cross-phase-note">Every loan that reaches 60+ days late goes to a person. MOLOA recommends no treatment for a single loan. Across loans, entering a trial plan was followed by +12 points current or paid off at six months [+8, +15] and +5 at twelve [+1, +10].</div>
+          <div class="cross-phase-note">Every loan that reaches 60+ days late goes to a person. MOLOA recommends no treatment for a single loan. Across loans, entering a trial plan was followed by +11 points current or paid off at six months [+9, +13] and +6 at twelve [+4, +8].</div>
         ` : '<div class="skip-msg">No 60+ day delinquency. Phase 3 does not apply.</div>'}
       </div>
     </div>
