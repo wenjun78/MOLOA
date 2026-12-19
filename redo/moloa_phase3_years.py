@@ -83,6 +83,8 @@ def split_by_year(t: pd.DataFrame) -> dict:
             "entrants": int(a.sum()), "comparison_months": int((~a).sum()), "loans": int(g["LOAN_SEQ_NO"].nunique()),
             "rate_entrants": float(g.loc[a, "Y"].mean()) if a.any() else None,
             "rate_comparison_unweighted": float(g.loc[~a, "Y"].mean()) if (~a).any() else None,
+            "entry_months": [int(g.loc[a, "PERIOD"].min()), int(g.loc[a, "PERIOD"].max())] if a.any() else None,
+            "trial_months": [int(g["PERIOD"].min()), int(g["PERIOD"].max())],
         }  # fmt: skip
     return out
 

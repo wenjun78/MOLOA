@@ -73,7 +73,7 @@ def approx_phase1(fico, dti, ltv, rate, upb, prop_type, fthb, occupancy, purpose
 # ---------------------------------------------------------------------------
 
 TRIAL_PLAN_EVIDENCE = ("Across loans, entering a trial plan was followed by +12 points current or paid off\n"
-                       "  at six months [+8, +17] and +5 at twelve [-1, +11].")
+                       "  at six months [+8, +15] and +5 at twelve [+1, +10].")
 
 
 def review_rule(m6):

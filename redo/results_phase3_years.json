@@ -297,28 +297,57 @@
      "comparison_months": 3467,
      "loans": 1194,
      "rate_entrants": 0.5491525423728814,
-     "rate_comparison_unweighted": 0.5007210845111048
+     "rate_comparison_unweighted": 0.5007210845111048,
+     "entry_months": [
+      202212,
+      202409
+     ],
+     "trial_months": [
+      202205,
+      202409
+     ]
     },
     "2023": {
      "entrants": 266,
      "comparison_months": 3158,
      "loans": 1021,
      "rate_entrants": 0.49624060150375937,
-     "rate_comparison_unweighted": 0.4572514249525016
+     "rate_comparison_unweighted": 0.4572514249525016,
+     "entry_months": [
+      202311,
+      202506
+     ],
+     "trial_months": [
+      202305,
+      202506
+     ]
     },
     "2024": {
      "entrants": 30,
      "comparison_months": 745,
      "loans": 308,
      "rate_entrants": 0.4666666666666667,
-     "rate_comparison_unweighted": 0.47114093959731546
+     "rate_comparison_unweighted": 0.47114093959731546,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202405,
+      202506
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 6,
      "loans": 6,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 1.0
+     "rate_comparison_unweighted": 1.0,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202506
+     ]
     }
    }
   },
@@ -384,28 +413,57 @@
      "comparison_months": 5003,
      "loans": 1607,
      "rate_entrants": 0.5555555555555556,
-     "rate_comparison_unweighted": 0.4263441934839097
+     "rate_comparison_unweighted": 0.4263441934839097,
+     "entry_months": [
+      202212,
+      202503
+     ],
+     "trial_months": [
+      202205,
+      202503
+     ]
     },
     "2023": {
      "entrants": 389,
      "comparison_months": 4632,
      "loans": 1388,
      "rate_entrants": 0.493573264781491,
-     "rate_comparison_unweighted": 0.39421416234887735
+     "rate_comparison_unweighted": 0.39421416234887735,
+     "entry_months": [
+      202311,
+      202512
+     ],
+     "trial_months": [
+      202305,
+      202512
+     ]
     },
     "2024": {
      "entrants": 97,
      "comparison_months": 1771,
      "loans": 602,
      "rate_entrants": 0.4020618556701031,
-     "rate_comparison_unweighted": 0.37323546019198195
+     "rate_comparison_unweighted": 0.37323546019198195,
+     "entry_months": [
+      202412,
+      202512
+     ],
+     "trial_months": [
+      202405,
+      202512
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 120,
      "loans": 76,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 0.5583333333333333
+     "rate_comparison_unweighted": 0.5583333333333333,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202512
+     ]
     }
    }
   },
@@ -471,21 +529,45 @@
      "comparison_months": 2208,
      "loans": 852,
      "rate_entrants": 0.5714285714285714,
-     "rate_comparison_unweighted": 0.5566123188405797
+     "rate_comparison_unweighted": 0.5566123188405797,
+     "entry_months": [
+      202212,
+      202403
+     ],
+     "trial_months": [
+      202205,
+      202403
+     ]
     },
     "2023": {
      "entrants": 117,
      "comparison_months": 1843,
      "loans": 664,
      "rate_entrants": 0.4444444444444444,
-     "rate_comparison_unweighted": 0.4856212696690179
+     "rate_comparison_unweighted": 0.4856212696690179,
+     "entry_months": [
+      202311,
+      202412
+     ],
+     "trial_months": [
+      202305,
+      202412
+     ]
     },
     "2024": {
      "entrants": 2,
      "comparison_months": 182,
      "loans": 97,
      "rate_entrants": 0.5,
-     "rate_comparison_unweighted": 0.4945054945054945
+     "rate_comparison_unweighted": 0.4945054945054945,
+     "entry_months": [
+      202412,
+      202412
+     ],
+     "trial_months": [
+      202405,
+      202412
+     ]
     }
    }
   },
@@ -551,21 +633,45 @@
      "comparison_months": 1645,
      "loans": 687,
      "rate_entrants": 0.5404411764705882,
-     "rate_comparison_unweighted": 0.45775075987841946
+     "rate_comparison_unweighted": 0.45775075987841946,
+     "entry_months": [
+      202303,
+      202409
+     ],
+     "trial_months": [
+      202206,
+      202409
+     ]
     },
     "2023": {
      "entrants": 252,
      "comparison_months": 1619,
      "loans": 631,
      "rate_entrants": 0.503968253968254,
-     "rate_comparison_unweighted": 0.4021000617665225
+     "rate_comparison_unweighted": 0.4021000617665225,
+     "entry_months": [
+      202401,
+      202506
+     ],
+     "trial_months": [
+      202306,
+      202506
+     ]
     },
     "2024": {
      "entrants": 28,
      "comparison_months": 373,
      "loans": 163,
      "rate_entrants": 0.42857142857142855,
-     "rate_comparison_unweighted": 0.40214477211796246
+     "rate_comparison_unweighted": 0.40214477211796246,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202407,
+      202506
+     ]
     }
    }
   },
@@ -631,28 +737,57 @@
      "comparison_months": 5757,
      "loans": 1395,
      "rate_entrants": 0.5562700964630225,
-     "rate_comparison_unweighted": 0.5558450581900295
+     "rate_comparison_unweighted": 0.5558450581900295,
+     "entry_months": [
+      202212,
+      202409
+     ],
+     "trial_months": [
+      202205,
+      202409
+     ]
     },
     "2023": {
      "entrants": 270,
      "comparison_months": 4581,
      "loans": 1156,
      "rate_entrants": 0.4962962962962963,
-     "rate_comparison_unweighted": 0.5009823182711198
+     "rate_comparison_unweighted": 0.5009823182711198,
+     "entry_months": [
+      202311,
+      202506
+     ],
+     "trial_months": [
+      202305,
+      202506
+     ]
     },
     "2024": {
      "entrants": 31,
      "comparison_months": 1055,
      "loans": 357,
      "rate_entrants": 0.45161290322580644,
-     "rate_comparison_unweighted": 0.4985781990521327
+     "rate_comparison_unweighted": 0.4985781990521327,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202405,
+      202506
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 6,
      "loans": 6,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 1.0
+     "rate_comparison_unweighted": 1.0,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202506
+     ]
     }
    }
   },
@@ -718,28 +853,57 @@
      "comparison_months": 3552,
      "loans": 1221,
      "rate_entrants": 0.5364238410596026,
-     "rate_comparison_unweighted": 0.48873873873873874
+     "rate_comparison_unweighted": 0.48873873873873874,
+     "entry_months": [
+      202212,
+      202409
+     ],
+     "trial_months": [
+      202205,
+      202409
+     ]
     },
     "2023": {
      "entrants": 276,
      "comparison_months": 3282,
      "loans": 1055,
      "rate_entrants": 0.4782608695652174,
-     "rate_comparison_unweighted": 0.4399756246191347
+     "rate_comparison_unweighted": 0.4399756246191347,
+     "entry_months": [
+      202311,
+      202506
+     ],
+     "trial_months": [
+      202305,
+      202506
+     ]
     },
     "2024": {
      "entrants": 31,
      "comparison_months": 772,
      "loans": 322,
      "rate_entrants": 0.45161290322580644,
-     "rate_comparison_unweighted": 0.45466321243523317
+     "rate_comparison_unweighted": 0.45466321243523317,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202405,
+      202506
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 6,
      "loans": 6,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 1.0
+     "rate_comparison_unweighted": 1.0,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202506
+     ]
     }
    }
   },
@@ -805,28 +969,57 @@
      "comparison_months": 3467,
      "loans": 1194,
      "rate_entrants": 0.6305084745762712,
-     "rate_comparison_unweighted": 0.6039803865012979
+     "rate_comparison_unweighted": 0.6039803865012979,
+     "entry_months": [
+      202212,
+      202409
+     ],
+     "trial_months": [
+      202205,
+      202409
+     ]
     },
     "2023": {
      "entrants": 266,
      "comparison_months": 3158,
      "loans": 1021,
      "rate_entrants": 0.6090225563909775,
-     "rate_comparison_unweighted": 0.5528815706143129
+     "rate_comparison_unweighted": 0.5528815706143129,
+     "entry_months": [
+      202311,
+      202506
+     ],
+     "trial_months": [
+      202305,
+      202506
+     ]
     },
     "2024": {
      "entrants": 30,
      "comparison_months": 745,
      "loans": 308,
      "rate_entrants": 0.5666666666666667,
-     "rate_comparison_unweighted": 0.5610738255033557
+     "rate_comparison_unweighted": 0.5610738255033557,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202405,
+      202506
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 6,
      "loans": 6,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 1.0
+     "rate_comparison_unweighted": 1.0,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202506
+     ]
     }
    }
   },
@@ -892,28 +1085,57 @@
      "comparison_months": 3409,
      "loans": 1177,
      "rate_entrants": 0.5491525423728814,
-     "rate_comparison_unweighted": 0.4933998239953065
+     "rate_comparison_unweighted": 0.4933998239953065,
+     "entry_months": [
+      202212,
+      202409
+     ],
+     "trial_months": [
+      202205,
+      202409
+     ]
     },
     "2023": {
      "entrants": 266,
      "comparison_months": 3094,
      "loans": 1000,
      "rate_entrants": 0.49624060150375937,
-     "rate_comparison_unweighted": 0.4473173884938591
+     "rate_comparison_unweighted": 0.4473173884938591,
+     "entry_months": [
+      202311,
+      202506
+     ],
+     "trial_months": [
+      202305,
+      202506
+     ]
     },
     "2024": {
      "entrants": 30,
      "comparison_months": 731,
      "loans": 304,
      "rate_entrants": 0.4666666666666667,
-     "rate_comparison_unweighted": 0.46101231190150477
+     "rate_comparison_unweighted": 0.46101231190150477,
+     "entry_months": [
+      202412,
+      202506
+     ],
+     "trial_months": [
+      202405,
+      202506
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 6,
      "loans": 6,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 1.0
+     "rate_comparison_unweighted": 1.0,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202506
+     ]
     }
    }
   },
@@ -979,28 +1201,57 @@
      "comparison_months": 4922,
      "loans": 1586,
      "rate_entrants": 0.5555555555555556,
-     "rate_comparison_unweighted": 0.41873222267370985
+     "rate_comparison_unweighted": 0.41873222267370985,
+     "entry_months": [
+      202212,
+      202503
+     ],
+     "trial_months": [
+      202205,
+      202503
+     ]
     },
     "2023": {
      "entrants": 388,
      "comparison_months": 4540,
      "loans": 1357,
      "rate_entrants": 0.49226804123711343,
-     "rate_comparison_unweighted": 0.3843612334801762
+     "rate_comparison_unweighted": 0.3843612334801762,
+     "entry_months": [
+      202311,
+      202512
+     ],
+     "trial_months": [
+      202305,
+      202512
+     ]
     },
     "2024": {
      "entrants": 97,
      "comparison_months": 1736,
      "loans": 593,
      "rate_entrants": 0.4020618556701031,
-     "rate_comparison_unweighted": 0.3611751152073733
+     "rate_comparison_unweighted": 0.3611751152073733,
+     "entry_months": [
+      202412,
+      202512
+     ],
+     "trial_months": [
+      202405,
+      202512
+     ]
     },
     "2025": {
      "entrants": 0,
      "comparison_months": 119,
      "loans": 75,
      "rate_entrants": null,
-     "rate_comparison_unweighted": 0.5546218487394958
+     "rate_comparison_unweighted": 0.5546218487394958,
+     "entry_months": null,
+     "trial_months": [
+      202505,
+      202512
+     ]
     }
    }
   }

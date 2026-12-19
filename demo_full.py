@@ -153,7 +153,7 @@ def show(loan, p1, facts):
         print("\n  Every loan that reaches 60+ days late goes to a person; the month-six rank does not")
         print("  order these loans. MOLOA recommends no treatment for a single loan. Across loans,")
         print("  entering a trial plan was followed by +12 points current or paid off at six months")
-        print("  [+8, +17] and +5 at twelve [-1, +11].")
+        print("  [+8, +15] and +5 at twelve [+1, +10].")
     else:
         print(f"  Not triggered: never 60+ days late through month {int(f['LAST_AGE'])} ({f['LAST_STATE']}).")
 

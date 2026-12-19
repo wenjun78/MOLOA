@@ -6,7 +6,7 @@ modification on six-month cure) were artefacts. This folder holds the corrected 
 | | Redone |
 |---|---|
 | Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
-| Phase 3 | Entering a modification trial plan: **+12.3 points** current or paid off at six months (95% interval +8.1 to +16.5), **+5.0** at twelve (−1.4 to +11.4) |
+| Phase 3 | Entering a modification trial plan, four origination years pooled: **+11.7 points** current or paid off at six months (95% interval +8.3 to +14.6), **+5.4** at twelve (+1.1 to +9.8; on the 2022 sample alone +5.0, −1.4 to +11.4) |
 | Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (ranking on origination data alone: 23%). The rank does not order loans once they are distressed |
 
 **[REPORT.md](REPORT.md)** has what was wrong, what each correction changes, every check and what the redone figures
@@ -30,14 +30,29 @@ python redo/demo_data.py    demo/moloa_demo.html demo/review_facts.parquet
 
 About one minute, four minutes, a minute and a half and one minute on two CPU cores; the last script takes seconds. No GPU and no torch.
 
+Phase 3 on more origination years needs each added year's two sample files. Freddie Mac's current release names
+the monthly file `sample_perf_YYYY.txt` and has a different layout; `moloa_build.py` reads both.
+
+```bash
+for y in 2023 2024 2025; do
+  python redo/moloa_build.py MOLOA_data/sample_orig_$y.txt MOLOA_data/sample_perf_$y.txt MOLOA_data/redo_$y
+done
+python redo/moloa_phase3_years.py redo/results_phase3_years.json MOLOA_data/redo MOLOA_data/redo_2023 MOLOA_data/redo_2024 MOLOA_data/redo_2025 --single-year redo/results_phase3.json
+```
+
+About five minutes on two CPU cores. `--single-year` stops the run unless the 2022 loans alone give the estimates in
+`results_phase3.json`.
+
 | File | What it does |
 |---|---|
-| `moloa_build.py` | Reads the raw files, puts every loan-month on a clock that does not restart at a modification, keeps REO apart from "current", and writes the loan-month panel and a corrected master table. With the fourth argument it also rebuilds the notebook's derived columns the notebook's way and compares them with the saved master table. |
+| `moloa_build.py` | Reads the raw files in either layout (before and from Release 47), puts every loan-month on a clock that does not restart at a modification, keeps REO apart from "current", and writes the loan-month panel and a corrected master table. With the fourth argument it also rebuilds the notebook's derived columns the notebook's way and compares them with the saved master table. |
 | `moloa_phase2.py` | Month-six Cox model. Reproduces the first-published figure, then removes one fault at a time. |
 | `moloa_phase3.py` | Loan modification. Reproduces the first-published comparison, reruns it on the corrected clock, then estimates the effect with a sequential target-trial emulation. |
+| `moloa_phase3_years.py` | The same Phase 3 estimate on several origination years pooled, through `moloa_phase3.py`'s own functions. |
+| `PLAN_more_years.md` | What the pooled analysis would be and how it would be read, committed before any estimate on the added years was computed. |
 | `moloa_triage.py` | The review rule. Scores every loan at month six with the redone Phase 2 model, out of fold, and reports what flagging the riskiest loans catches and whether the rank orders distressed loans. With `--scores` it writes one row of facts per loan for the demos. |
 | `demo_data.py` | Writes each demo loan's month-six rank, review flag and later path into `demo/moloa_demo.html`. |
-| `results_phase2.json`, `results_phase3.json`, `results_triage.json` | The output of the runs reported in `REPORT.md`. Aggregates only; no loan-level data. |
+| `results_phase2.json`, `results_phase3.json`, `results_phase3_years.json`, `results_triage.json` | The output of the runs reported in `REPORT.md`. Aggregates only; no loan-level data. |
 
 ## What is not redone
 
