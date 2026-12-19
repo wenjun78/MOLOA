@@ -55,3 +55,81 @@ simulated loans.
 ## Check before the pooled run
 
 With the 2022 sample alone, the changed scripts must reproduce `results_phase3.json` exactly.
+
+---
+
+# Addendum: the 2018 to 2021 samples, a third look
+
+Written on 19 December 2026, before any estimate that includes these years was computed. Only the files'
+structure had been looked at: the field counts, the months each file covers and how often each coded value
+occurs. The four-year result above (+5.4 points at twelve months, 95% interval +1.1 to +9.8) was known.
+
+## What is added
+
+| Origination year | Monthly records | Forbearance months | Payment deferrals | Trial-plan months |
+|---|---|---|---|---|
+| 2018 | January 2018 to June 2026 | 27,494 | 1,831 | 2,828 |
+| 2019 | January 2019 to June 2026 | 28,291 | 2,072 | 2,255 |
+| 2020 | January 2020 to June 2026 | 9,474 | 770 | 997 |
+| 2021 | January 2021 to June 2026 | 4,665 | 538 | 1,576 |
+| 2022, for comparison | January 2022 to September 2025 | 5,143 | 597 | 2,212 |
+
+All four are in the current release's layout. Every year supplied is used, as before: the primary result is the
+twelve-month effect pooled over all eight origination years.
+
+## What these years are
+
+Loans originated in 2018 and 2019 met distress mostly during the forbearance programme of 2020 and 2021. A loan
+leaving forbearance then was usually given a payment deferral, which sets it to current at once. Two
+consequences are known before looking at any outcome:
+
+1. Most plans in those cohorts are entered straight out of forbearance. The primary analysis leaves out months
+   in which the loan was in a forbearance or repayment plan the month before, so it will see a minority of
+   those entries. The existing sensitivity run that keeps those months sees them.
+2. "Not entering a plan this month" then often meant "a deferral soon". The estimate is still entering against
+   not entering this month, but what the comparison loans got instead is not what it was in 2022 to 2025.
+
+So an estimate near zero for those cohorts would not contradict the 2022 to 2025 one: it would say a trial plan
+did no better than what comparison loans got then. Whether the two differ is tested, not assumed.
+
+## Analysis
+
+Unchanged: eligibility, treatment, outcome, covariates, weighting, seeds, the numbers of resamples, follow-up
+judged against the last month of the loan's own file, and an indicator for each origination year after the
+first. The calendar terms stay as they are; the gradient-boosted doubly robust estimate, which fits calendar
+time freely, is the check on them.
+
+Added, and declared here:
+
+- **Cohort groups.** The added years alone (2018 to 2021) beside 2022 to 2025, at six, twelve and eighteen
+  months, and at twelve months also for the run that keeps forbearance and repayment-plan months. For each, the
+  difference between the two groups with its interval, from resampling each group's loans separately (the
+  groups share no loans).
+- **Calendar periods.** Trial months up to February 2020, from March 2020 to December 2021, and from January
+  2022, each estimated alone at twelve months where it has at least 50 entrants.
+- **What comparison loans got instead.** For each cohort group, the share of comparison months followed within
+  twelve months by a trial plan, a permanent modification or a payment deferral.
+- Each origination year alone where it has at least 50 entrants, as before.
+
+## How it will be read
+
+- The primary result is the pooled twelve-month effect over the eight years, by its 95% interval. As the third
+  look at this question it is also read at 98.3% (0.05 shared among three looks).
+- If the interval excludes zero, the effect holds across the eight years.
+- If it includes zero, the effect is not established across the eight years, and the 2022 to 2025 estimate
+  stands only as an estimate for those cohorts.
+- If the interval of the difference between the cohort groups at twelve months excludes zero, the groups differ
+  and a pooled figure averages two different things. The report then leads with the two group estimates and
+  gives the pooled one beside them.
+- Eighteen months is read the same way.
+- If any covariate's standardised difference stays above 0.1 after weighting in the pooled primary analysis,
+  the report says so and leans on the doubly robust estimates.
+
+## Checks before reading anything
+
+- The 2022 to 2025 cohorts alone must reproduce `results_phase3_years.json` exactly at six, twelve and eighteen
+  months.
+- `recount_trials.py` must give each added year's entrants, comparison months and unweighted rates.
+
+Not done: dropping a year or a period after seeing its result, changing a definition, or choosing among the
+analyses above.
