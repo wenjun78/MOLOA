@@ -1,6 +1,7 @@
 """MOLOA Phase 3 on several origination years pooled.
 
-    python moloa_phase3_years.py OUT.json YEAR_DIR [YEAR_DIR ...] [--boot 1000] [--single-year RESULTS_PHASE3.json]
+    python moloa_phase3_years.py OUT.json YEAR_DIR [YEAR_DIR ...] [--boot 1000] [--looks 2]
+                                 [--single-year RESULTS_PHASE3.json] [--earlier-pooled RESULTS_PHASE3_YEARS.json]
 
 Each YEAR_DIR holds the panel.parquet and master_v2.parquet that moloa_build.py wrote for one origination year.
 
@@ -16,9 +17,16 @@ it on being current or paid off twelve months later. Everything else is reported
 With --single-year the estimates for the 2022 loans alone are compared with the file moloa_phase3.py wrote, and
 the run stops if they differ.
 
-One thing here is not in the plan and was added after the pooled run had been seen: `stricter_intervals`. The
-2022 sample alone was a first look at the twelve-month effect and this is a second, so the primary estimate is
-also read at 97.5% (0.05 shared between two looks) and at 99%. It can only make the reading more cautious.
+One thing here is not in the plan and was added after the four-year run had been seen: `stricter_intervals`.
+The 2022 sample alone was a first look at the twelve-month effect and the four years a second, so the primary
+estimate is also read at 97.5% (0.05 shared between two looks) and at 99%. It can only make the reading more
+cautious. `--looks` says how many looks there have been, this one included.
+
+The plan's addendum, written before any estimate that includes the 2018 to 2021 samples, adds three things,
+which run only when the years supplied fall on both sides of 2022: the two cohort groups estimated alone with
+the interval of their difference, three calendar periods estimated alone, and what the comparison loans of each
+group went on to get. With --earlier-pooled the 2022 to 2025 cohorts alone are compared with the four-year file,
+and the run stops if they differ.
 """
 
 from __future__ import annotations
@@ -38,6 +46,11 @@ from moloa_phase3 import (  # noqa: E402
 )  # fmt: skip
 
 FEWEST_ENTRANTS = 50  # a year is estimated alone only with at least this many entrants (fixed in the plan)
+# fixed in the plan's addendum, before any estimate that includes the added years
+COHORT_GROUPS = {"2018 to 2021": (2018, 2021), "2022 to 2025": (2022, 2025)}
+PERIODS = {"to February 2020": (0, 202002), "March 2020 to December 2021": (202003, 202112), "from January 2022": (202201, 999912)}
+KEPT = "12 months, forbearance and repayment-plan months kept"
+LOOK_NAMES = {2: "second_look", 3: "third_look", 4: "fourth_look"}
 
 
 def load(dirs: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
@@ -89,9 +102,35 @@ def split_by_year(t: pd.DataFrame) -> dict:
     return out
 
 
-def stricter_intervals(t: pd.DataFrame, reported: list[float], boot: int, seed: int = 0, times: int = 4) -> dict:
+def att_draws(t: pd.DataFrame, boot: int, seed: int) -> np.ndarray:
+    """The effect estimated on `boot` resamples of whole loans, the propensity model refitted each time."""
+    X = design(t).to_numpy()
+    a, y, groups = t["A"].to_numpy(), t["Y"].to_numpy(), t["LOAN_SEQ_NO"].to_numpy()
+    rng = np.random.default_rng(seed)
+    loans, inverse = np.unique(groups, return_inverse=True)
+    rows_of = [np.flatnonzero(inverse == i) for i in range(len(loans))]
+    draws = []
+    for _ in range(boot):
+        idx = np.concatenate([rows_of[i] for i in rng.integers(0, len(loans), len(loans))])
+        if a[idx].sum() >= 10:
+            draws.append(att_weighted(a[idx], y[idx], propensity(X[idx], a[idx]))["att"])
+    return np.array(draws)
+
+
+def group_difference(first: pd.DataFrame, second: pd.DataFrame, estimates: tuple[float, float], boot: int) -> dict:
+    """The first group's effect minus the second's. The groups share no loans, so each is resampled separately
+    (with its own seed) and the draws are differenced."""
+    da, db = att_draws(first, boot, seed=1), att_draws(second, boot, seed=2)
+    n = min(len(da), len(db))
+    d = da[:n] - db[:n]
+    return {"difference": float(estimates[0] - estimates[1]), "ci": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
+            "draws": int(n), "share_of_draws_at_or_below_zero": float((d <= 0).mean())}  # fmt: skip
+
+
+def stricter_intervals(t: pd.DataFrame, reported: list[float], boot: int, looks: int = 2, seed: int = 0, times: int = 4) -> dict:
     """The primary estimate's interval at stricter levels, from `times` as many loan-resampling draws.
 
+    The levels are 95%, 99% and, for each number of looks up to `looks`, the level that shares 0.05 among them.
     The draws continue analyse()'s own sequence, so the first `boot` of them are the ones behind the reported
     95% interval; that is checked.
     """
@@ -111,9 +150,9 @@ def stricter_intervals(t: pd.DataFrame, reported: list[float], boot: int, seed: 
     if not np.allclose(first, reported, rtol=0, atol=1e-12):
         raise ValueError(f"the first {boot} draws give {first}, not the reported interval {reported}")
     out = {"draws": int(len(d)), "share_of_draws_at_or_below_zero": float((d <= 0).mean())}
-    for level in (95.0, 97.5, 99.0):
+    for level in sorted({95.0, 99.0} | {100 * (1 - 0.05 / k) for k in range(2, looks + 1)}):
         tail = (100 - level) / 2
-        out[f"{level:g}%"] = [float(np.percentile(d, tail)), float(np.percentile(d, 100 - tail))]
+        out[f"{round(level, 1):g}%"] = [float(np.percentile(d, tail)), float(np.percentile(d, 100 - tail))]
     return out
 
 
@@ -131,13 +170,19 @@ def main() -> None:
     ap.add_argument("out")
     ap.add_argument("year_dirs", nargs="+")
     ap.add_argument("--boot", type=int, default=1000)
+    ap.add_argument("--looks", type=int, default=2, help="how many looks at the twelve-month effect there have been, this one included")
     ap.add_argument("--single-year", help="results_phase3.json, to check the 2022 loans alone against")
+    ap.add_argument("--earlier-pooled", help="the four-year results_phase3_years.json, to check the 2022 to 2025 cohorts alone against")
     args = ap.parse_args()
     t0 = time.time()
     p, m, years = load(args.year_dirs)
     p = with_history(p)
     res: dict = {"plan": "PLAN_more_years.md", "years": years}
     print(json.dumps(res["years"], indent=1))
+
+    def save() -> None:  # after every stage, so a long run that is cut short keeps what it had
+        with open(args.out, "w") as fh:
+            json.dump(res, fh, indent=1)
 
     secondary = max(200, args.boot // 4)
     res["trials"], tables = {}, {}
@@ -148,14 +193,19 @@ def main() -> None:
         if primary:
             r["shuffle_check"] = shuffle_check(t)
             r["within_12_months_after_the_trial_month"] = later_path(p, t, 12)
-            r["second_look"] = stricter_intervals(t, r["iptw"]["ci"], args.boot)
-            print("        second look:", json.dumps(r["second_look"]), flush=True)
+            r[LOOK_NAMES[args.looks]] = stricter_intervals(t, r["iptw"]["ci"], args.boot, args.looks)
+            print(f"        {LOOK_NAMES[args.looks]}:", json.dumps(r[LOOK_NAMES[args.looks]]), flush=True)
+        elif name == "18 months later" and args.looks >= 3:  # the addendum: eighteen months is read the same way
+            r[LOOK_NAMES[args.looks]] = stricter_intervals(t, r["iptw"]["ci"], secondary, args.looks, times=4 * args.boot // secondary)
+            print(f"        {LOOK_NAMES[args.looks]}:", json.dumps(r[LOOK_NAMES[args.looks]]), flush=True)
         r["by_year"] = split_by_year(t)
         res["trials"][name], tables[name] = r, t
         print(line(name, r, t0), flush=True)
         print("        by year:", {y: (v["entrants"], v["comparison_months"]) for y, v in r["by_year"].items()}, flush=True)
+        save()
     res["heterogeneity_12_months"] = heterogeneity(build_trials(p, m, horizon=12), boot=max(200, args.boot // 2))
-    print("heterogeneity:", json.dumps(res["heterogeneity_12_months"]))
+    print("heterogeneity:", json.dumps(res["heterogeneity_12_months"]), flush=True)
+    save()
 
     # each origination year alone, where it has enough entrants; the same draws as a single-year run of moloa_phase3.py
     res["each_year_alone"] = {}
@@ -169,20 +219,73 @@ def main() -> None:
             r = analyse(g.reset_index(drop=True), boot=args.boot if primary else secondary)
             res["each_year_alone"][name][str(year)] = r
             print(line(f"{year} alone, {name}", r, t0), flush=True)
+            save()
+
+    # the plan's addendum: the two cohort groups alone, with the interval of their difference
+    present = {g: [y for y in range(lo, hi + 1) if str(y) in years] for g, (lo, hi) in COHORT_GROUPS.items()}
+    if all(present.values()):
+        res["cohort_groups"] = {}
+        for name in list(RUNS)[:3] + [KEPT]:
+            t, primary = tables[name], name.startswith("primary")
+            boot = args.boot if primary else secondary
+            block, parts = {}, {}
+            for g, ys in present.items():
+                parts[g] = t[t["VINTAGE"].isin(ys)].reset_index(drop=True)
+                if parts[g]["A"].sum() < FEWEST_ENTRANTS:
+                    block[g] = {"treated": int(parts[g]["A"].sum()), "estimated": False}
+                    continue
+                block[g] = analyse(parts[g], boot=boot, detail=primary)
+                if primary:
+                    block[g]["within_12_months_after_the_trial_month"] = later_path(p, parts[g], 12)
+                print(line(f"cohorts {g}, {name}", block[g], t0), flush=True)
+            first, second = list(present)
+            if all("iptw" in block[g] for g in present):
+                block["difference"] = group_difference(parts[first], parts[second], (block[first]["iptw"]["att"], block[second]["iptw"]["att"]), boot)
+                block["difference"]["of"] = f"{first} minus {second}"
+                print(f"        difference ({first} minus {second}):", json.dumps(block["difference"]), flush=True)
+            res["cohort_groups"][name] = block
+            save()
+
+    # the plan's addendum: three calendar periods of the trial month, each alone, at twelve months
+    t = tables[list(RUNS)[0]]
+    in_period = {k: t[(t["PERIOD"] >= lo) & (t["PERIOD"] <= hi)].reset_index(drop=True) for k, (lo, hi) in PERIODS.items()}
+    if sum(len(v) > 0 for v in in_period.values()) > 1:
+        res["calendar_periods_12_months"] = {}
+        for k, sub in in_period.items():
+            if sub["A"].sum() < FEWEST_ENTRANTS:
+                res["calendar_periods_12_months"][k] = {"trials": int(len(sub)), "treated": int(sub["A"].sum()), "estimated": False}
+                continue
+            r = analyse(sub, boot=secondary)
+            r["within_12_months_after_the_trial_month"] = later_path(p, sub, 12)
+            r["by_year"] = split_by_year(sub)
+            res["calendar_periods_12_months"][k] = r
+            print(line(f"trial months {k}", r, t0), flush=True)
+            save()
+
+    def same_as(mine: dict, theirs: dict) -> bool:
+        return all(mine[k] == theirs[k] for k in ("trials", "treated", "control_trials", "raw_difference")) and mine["iptw"] == theirs["iptw"]
+
+    if args.earlier_pooled:
+        stored = json.load(open(args.earlier_pooled))["trials"]
+        check = {name: bool(same_as(res["cohort_groups"][name]["2022 to 2025"], stored[name])) for name in res["cohort_groups"]}
+        res["check_2022_to_2025_alone_against_the_four_year_run"] = check
+        save()
+        if not all(check.values()):
+            raise SystemExit(f"the 2022 to 2025 cohorts alone do not reproduce {args.earlier_pooled}: {check}")
+        print("2022 to 2025 alone reproduces the four-year results:", check)
 
     if args.single_year:
         stored = json.load(open(args.single_year))["trials"]
         res["check_2022_alone_against_the_single_year_run"] = {}
         for name in list(RUNS)[:3]:
             mine, theirs = res["each_year_alone"][name]["2022"], stored[name]
-            same = all(mine[k] == theirs[k] for k in ("trials", "treated", "control_trials", "raw_difference")) and mine["iptw"] == theirs["iptw"]
+            same = same_as(mine, theirs)
             res["check_2022_alone_against_the_single_year_run"][name] = bool(same)
             if not same:
                 raise SystemExit(f"the 2022 loans alone do not reproduce {args.single_year} for: {name}")
         print("2022 alone reproduces the single-year results:", res["check_2022_alone_against_the_single_year_run"])
 
-    with open(args.out, "w") as fh:
-        json.dump(res, fh, indent=1)
+    save()
     print(f"written {args.out} in {time.time() - t0:.0f}s")
 
 

@@ -65,7 +65,10 @@ def layout(path: str, before: list[str], release_47: list[str]) -> tuple[list[st
 
 def read_panel(path: str) -> pd.DataFrame:
     names, release_47 = layout(path, SVCG_COLS, SVCG_COLS_R47)
-    s = pd.read_csv(path, sep="|", header=None, names=names, dtype=str, na_values=[""], keep_default_na=False)
+    used = ["LOAN_SEQ_NO", "MONTHLY_REPORTING_PERIOD", "CURRENT_UPB", "DELINQUENCY_STATUS", "LOAN_AGE", "MODIFICATION_FLAG",
+            "ZERO_BALANCE_CODE", "CURRENT_INT_RATE", "DEFERRED_PAYMENT_PLAN", "ESTIMATED_LOAN_TO_VALUE",
+            "DELINQUENCY_DUE_TO_DISASTER", "BORROWER_ASSISTANCE_STATUS_CODE"]  # fmt: skip
+    s = pd.read_csv(path, sep="|", header=None, names=names, usecols=used, dtype=str, na_values=[""], keep_default_na=False)  # the larger files do not fit in memory whole
     p = pd.DataFrame({"LOAN_SEQ_NO": s["LOAN_SEQ_NO"], "PERIOD": s["MONTHLY_REPORTING_PERIOD"].astype(int)})
     p["FILE_AGE"] = pd.to_numeric(s["LOAN_AGE"], errors="raise").astype(int)
     status = s["DELINQUENCY_STATUS"].fillna("").str.strip()
