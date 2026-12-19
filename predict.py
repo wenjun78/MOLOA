@@ -1,11 +1,15 @@
 """
-predict.py — Score a mortgage across all three MOLOA phases from simple inputs.
+predict.py — Follow a mortgage through the three MOLOA phases from simple inputs.
 
-This mirrors the interactive "What-if" scorer in moloa_demo.html. It uses the
-same approximation of the trained-model behaviour, so it needs no model files,
-no PyTorch, and no version-sensitive pickles — it just runs.
+This mirrors the interactive "What-if" tab in moloa_demo.html, so it needs no
+model files, no PyTorch, and no version-sensitive pickles — it just runs.
 
-    Phase 1 (origination) -> Phase 2 (month 6) -> Phase 3 (distress)
+    Phase 1 (origination) -> Phase 2 (month 6) -> Phase 3 (distress review)
+
+Phase 1 is an approximation of the trained models' behaviour. Phases 2 and 3
+apply the review rule to the month-six payment record you give and quote cohort
+rates from the redone analysis (redo/results_triage.json). They do not rank a
+made-up loan: the month-six rank needs the model in redo/moloa_triage.py.
 
 Usage:
     # Score the built-in strong and weak example applicants
@@ -18,7 +22,8 @@ Usage:
     python predict.py --fico 780 --dti 25 --ltv 70 --rate 6.2 --upb 250000 --months-late 0
 
 JSON / CLI fields (all optional, sensible defaults applied):
-    fico, dti, ltv, rate, upb, months_late,
+    fico, dti, ltv, rate, upb,
+    months_late (worst delinquency in months 1-6: 0 none, 1 = 30 days, 2 = 60 days, 3+ = 90+ days),
     property_type (SF/PU/CO/MH), occupancy (P/S/I),
     purpose (P/C/N), first_time_homebuyer (Y/N)
 
@@ -27,8 +32,6 @@ Dependencies: none (standard library only).
 
 import argparse
 import json
-import math
-import sys
 
 
 def clamp(x, lo, hi):
@@ -36,9 +39,9 @@ def clamp(x, lo, hi):
 
 
 # ---------------------------------------------------------------------------
-# Phase approximations — ported directly from moloa_demo.html
-# (approxPhase1 / approxPhase2 / approxPhase3). Geographic uses a fixed prior
-# instead of the HTML's small random term, so CLI output is reproducible.
+# Phase 1 approximation — ported directly from moloa_demo.html (approxPhase1).
+# Geographic uses a fixed prior instead of the HTML's small random term, so
+# CLI output is reproducible.
 # ---------------------------------------------------------------------------
 
 def approx_phase1(fico, dti, ltv, rate, upb, prop_type, fthb, occupancy, purpose):
@@ -63,37 +66,26 @@ def approx_phase1(fico, dti, ltv, rate, upb, prop_type, fthb, occupancy, purpose
     return {"lar": lar, "gates": gates, "specialist": specialist}
 
 
-def approx_phase2(p1_lar, m6, ltv):
-    trajectory = clamp(0.25 + m6 * 0.18, 0.05, 0.99)
-    equity = clamp(0.3 + max(0, ltv - 80) * 0.012, 0.05, 0.99)
-    prior = p1_lar
-    if m6 >= 2:
-        gates = {"trajectory": 0.70, "equity": 0.10, "priordecision": 0.20}
-    elif m6 >= 1:
-        gates = {"trajectory": 0.45, "equity": 0.10, "priordecision": 0.45}
-    else:
-        gates = {"trajectory": 0.07, "equity": 0.05, "priordecision": 0.88}
-    lar = (gates["trajectory"] * trajectory + gates["equity"] * equity
-           + gates["priordecision"] * prior)
-    cox = math.exp(lar * 5 + m6 * 0.6) * 0.5
-    return {"lar": lar, "gates": gates,
-            "specialist": {"trajectory": trajectory, "equity": equity, "priordecision": prior},
-            "cox": cox}
+# ---------------------------------------------------------------------------
+# Phases 2 and 3 — the review rule (reviewRule in moloa_demo.html).
+# Rates are cohort facts from redo/results_triage.json: 48,889 loans at risk at
+# month six, of which 1.6% defaulted (90+ days late) in months 7 to 24.
+# ---------------------------------------------------------------------------
+
+TRIAL_PLAN_EVIDENCE = ("Across loans, entering a trial plan was followed by +12 points current or paid off\n"
+                       "  at six months [+8, +17] and +5 at twelve [-1, +11].")
 
 
-def approx_phase3(distressed, fico, ltv):
-    if not distressed:
-        return {"triggered": False}
-    cate = 25 + (700 - fico) * 0.05 - (ltv - 80) * 0.15
-    cate = clamp(cate, -30, 80)
-    cate_lo, cate_hi = cate - 30, cate + 25
-    rec = "SPECIALIST"
-    if cate > 5 and cate_lo > 0:
-        rec = "MODIFY"
-    elif cate > -2 and (cate_hi - cate_lo) < 30:
-        rec = "FORBEAR"
-    return {"triggered": True, "cate": cate, "cate_lo": cate_lo,
-            "cate_hi": cate_hi, "recommendation": rec}
+def review_rule(m6):
+    if m6 >= 3:
+        return {"record": "90+ days late", "flag": "IN DEFAULT", "rate": None, "group": None,
+                "note": "Already 90+ days late by month six: in default and outside the ranking."}
+    if m6 >= 1:
+        return {"record": "30 days late" if m6 == 1 else "60 days late", "flag": "LIKELY EARLY REVIEW",
+                "rate": 16.7, "group": "late by month six",
+                "note": "Two in three such loans rank in the riskiest 5% and are flagged for early review."}
+    return {"record": "never late", "flag": "LIKELY ROUTINE", "rate": 1.2, "group": "never late by month six",
+            "note": "About 3 in 100 such loans still rank in the riskiest 5% and are flagged."}
 
 
 # ---------------------------------------------------------------------------
@@ -128,15 +120,8 @@ def score(app: dict) -> dict:
     p1_decision = "DENY / ESCALATE" if p1["lar"] > 0.50 else "APPROVE"
     dom1 = max(p1["gates"], key=p1["gates"].get)
 
-    p2 = approx_phase2(p1["lar"], m6, ltv)
-    p2_decision = "WATCHLIST" if p2["lar"] > 0.55 else "CONTINUE"
-    dom2 = max(p2["gates"], key=p2["gates"].get)
-
-    distressed = m6 >= 2
-    p3 = approx_phase3(distressed, fico, ltv)
-
     return {"inputs": a, "p1": p1, "p1_decision": p1_decision, "dom1": dom1,
-            "p2": p2, "p2_decision": p2_decision, "dom2": dom2, "p3": p3}
+            "p2": review_rule(m6), "distressed": m6 >= 2}
 
 
 BAR = "=" * 66
@@ -147,7 +132,7 @@ def render(app_label, r):
     print(BAR)
     print(f"  MOLOA lifecycle score — {app_label}")
     print(f"  FICO {a['fico']} · DTI {a['dti']}% · LTV {a['ltv']}% · "
-          f"rate {a['rate']} · UPB ${a['upb']:,} · {a['months_late']} mo late")
+          f"rate {a['rate']} · UPB ${a['upb']:,} · month-six delinquency {a['months_late']}")
     print(BAR)
 
     print("\n[ PHASE 1 — ORIGINATION (month 0) ]")
@@ -156,23 +141,24 @@ def render(app_label, r):
     print(f"  Router leaned on    : {r['dom1'].capitalize()}Agent "
           f"({r['p1']['gates'][r['dom1']]*100:.0f}% of the weight)")
 
+    p2 = r["p2"]
     print("\n[ PHASE 2 — EARLY MONITORING (month 6) ]")
-    print(f"  Updated probability : {r['p2']['lar']*100:.1f}%")
-    print(f"  Cox partial hazard  : {r['p2']['cox']:.3f}")
-    print(f"  Monitoring decision : {r['p2_decision']}")
-    print(f"  Router leaned on    : {r['dom2'].capitalize()}")
+    print(f"  Payment record, months 1-6 : {p2['record']}")
+    if p2["rate"] is not None:
+        print(f"  Defaulted by month 24      : {p2['rate']}% of loans {p2['group']} (all loans: 1.6%)")
+    print(f"  Review flag                : {p2['flag']}")
+    print(f"  {p2['note']}")
 
-    print("\n[ PHASE 3 — DISTRESS INTERVENTION (first 60+DPD) ]")
-    if r["p3"]["triggered"]:
-        p3 = r["p3"]
-        print(f"  Estimated treatment effect : {p3['cate']:+.1f} pts "
-              f"(CI [{p3['cate_lo']:+.1f}, {p3['cate_hi']:+.1f}])")
-        print(f"  Recommended action         : {p3['recommendation']}")
+    print("\n[ PHASE 3 — DISTRESS REVIEW (first 60+DPD) ]")
+    if r["distressed"]:
+        print("  Decision                   : HUMAN REVIEW")
+        print("  Every loan that reaches 60+ days late goes to a person. MOLOA recommends no")
+        print("  treatment for a single loan.")
+        print(f"  {TRIAL_PLAN_EVIDENCE}")
     else:
-        print("  Loan is not distressed — no intervention needed.")
-    print("\n  Note: Phase 2 and Phase 3 here approximate the original pipeline. Both phases were")
-    print("  redone in December 2026 (redo/REPORT.md); the redo does not support per-loan")
-    print("  treatment recommendations.")
+        print("  Not triggered: never 60+ days late in months 1-6.")
+    print("\n  Note: Phase 1 is a heuristic approximation. Phases 2 and 3 apply the review rule and")
+    print("  quote cohort rates from the redone analysis (redo/REPORT.md); they do not rank this loan.")
     print(BAR + "\n")
 
 
@@ -181,7 +167,7 @@ DEMO_WEAK = {"fico": 585, "dti": 52, "ltv": 97, "rate": 8.9, "upb": 420000, "mon
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Score a mortgage across all 3 MOLOA phases.")
+    ap = argparse.ArgumentParser(description="Follow a mortgage through the 3 MOLOA phases.")
     ap.add_argument("--demo", action="store_true", help="Score built-in strong & weak applicants.")
     ap.add_argument("--input", type=str, help="Path to a JSON file of applicant values.")
     for f in ["fico", "dti", "ltv", "upb", "months-late"]:

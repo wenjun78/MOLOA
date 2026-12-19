@@ -1,6 +1,6 @@
 # MOLOA Phases 2 and 3, redone
 
-18 December 2026. Data: the 2022 Freddie Mac sample, 50,000 loans, 1,788,639 monthly records from January 2022 to September 2025. Code and raw output: this folder (see [README.md](README.md)).
+18 December 2026; the review rule was added on 19 December. Data: the 2022 Freddie Mac sample, 50,000 loans, 1,788,639 monthly records from January 2022 to September 2025. Code and raw output: this folder (see [README.md](README.md)).
 
 ## Result
 
@@ -8,6 +8,7 @@
 |---|---|
 | Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
 | Phase 3: loan modification | Entering a modification trial plan: **+12.3 points** current or paid off six months later (+8.1 to +16.5), **+5.0** at twelve months (−1.4 to +11.4), +2.6 at eighteen (−6.1 to +10.7) |
+| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (33% to 40%), against 23% from ranking on origination data alone. The rank does not order loans once they are distressed |
 
 Both published figures were artefacts. The redone ones are smaller and hold up to the checks listed below.
 
@@ -90,7 +91,37 @@ Checks: the largest standardised covariate difference falls from 0.70 to 0.04 af
 
 **What it cannot say.** A borrower enters a plan by accepting an offer and making a payment; the data hold no income, hardship or contact history. An unrecorded factor tied to both entry and outcome by a risk ratio of 1.43 would explain the twelve-month estimate away. The comparison is "enter this month" against "not this month": within twelve months 37% of comparison months belong to loans that enter a plan later and 12% to loans that get a payment deferral. One origination year, plans entered in 2023 and 2024.
 
-**Conditional effects.** A T-learner's outcome models reach AUC 0.57 and 0.62 out of fold. Splitting trials at its median predicted effect gives +4.1 points in the "high" half and +5.0 in the "low" half (difference −0.8, interval −13.6 to +10.9). It finds no loans that benefit more, so per-loan recommendations built on conditional effects (the notebook's InterventionAgent) are not supported.
+**Conditional effects.** A T-learner's outcome models reach AUC 0.57 and 0.62 out of fold. Splitting trials at its median predicted effect gives +4.1 points in the "high" half and +5.0 in the "low" half (difference −0.8, interval −13.6 to +10.9). It finds no loans that benefit more, so per-loan recommendations built on conditional effects (the notebook's InterventionAgent) are not supported. Phase 3 is therefore a review rule (next section).
+
+## Phase 3 as a review rule
+
+Added 19 December 2026 (`moloa_triage.py`, `results_triage.json`). The redo above leaves a per-loan treatment recommender nothing to stand on, so Phase 3 no longer recommends a treatment. It decides who a person should look at, and this section measures what that is worth.
+
+**The rule.** At month six, flag the riskiest 5% of the landmark cohort by the redone Phase 2 model for early review. When a loan first reaches 60+ days late, send it to human review.
+
+**What the month-six flag catches.** Each loan's percentile is its rank within its test fold, averaged over the three repeats, so no loan is ranked by a model that saw its outcome. 48,889 loans, 793 defaults in months 7 to 24 (1.6%).
+
+| Review budget | Loans flagged | Defaults caught | Share of the defaults | Flagged loans that default | Share caught ranking on origination data alone |
+|---|---|---|---|---|---|
+| Riskiest 1% | 489 | 176 | 22% (20% to 25%) | 36% | 7% |
+| Riskiest 5% | 2,444 | 290 | **37%** (33% to 40%) | 12% | 23% |
+| Riskiest 10% | 4,889 | 394 | 50% (46% to 53%) | 8% | 39% |
+| Every loan late by month six, no model | 1,236 | 207 | 26% | 17% | |
+
+Between the riskiest 1% and 5%, 6% of loans default. Outside the riskiest 5%, 1.1% do, and those loans hold 63% of the defaults. Flagged loans that default do so a median of 7 months after month six.
+
+**How much of that is the model.** Flagging every loan that was late by month six, with no model, catches 26% of the defaults at half the budget. At that same budget the model catches 29%. Of the 2,444 loans in the riskiest 5%, 826 were late by month six. The other 1,618 were never late, and 91 of them default (5.6%, against 1.2% of all never-late loans). The model's own contribution is those never-late loans: 91 of the 586 defaults among loans with a clean record at month six.
+
+**It does not order distressed loans.** 2,001 cohort loans first reach 60+ days late after month six, a median of 16 months later; 484 of them had been in the riskiest 5%. Among these loans a higher month-six percentile does not go with a worse path:
+
+| Outcome after the first 60+ days late | Rate | AUC of the month-six percentile | AUC on origination data alone |
+|---|---|---|---|
+| 90+ days late, REO or liquidated within six months | 66% | 0.510 (0.484 to 0.540) | 0.518 (0.489 to 0.545) |
+| Not current or paid off after twelve months | 40% | 0.584 (0.550 to 0.615) | 0.579 (0.547 to 0.608) |
+
+By third of the month-six percentile, 64%, 69% and 66% get worse within six months. That is why the rule sends every distressed loan to review instead of the highest-ranked first.
+
+**What it cannot say.** Nothing here measures what a review does for a loan. The flag says where later defaults are concentrated; whether looking earlier changes anything is the question the trial-plan estimate above leaves open. The 5% budget is an example, not an optimum. The Phase 2 figures above are averages over test folds (36.5% at the 5% budget); here the flags are pooled over the cohort (36.6%).
 
 ## Phase 1
 
@@ -98,4 +129,4 @@ Unchanged in substance. Its label moves for 4 loans on the corrected clock. With
 
 ## Not redone
 
-The other Phase 2 figures (XGBoost 0.9755, router 0.9515, 96.91% agreement with Phase 1) and the Phase 3 policy comparison rest on the same leaked score and restarting clock. They are not re-estimated here and should not be quoted.
+The other Phase 2 figures (XGBoost 0.9755, router 0.9515, 96.91% agreement with Phase 1) and the Phase 3 policy comparison rest on the same leaked score and restarting clock. They are not re-estimated here and should not be quoted. The demos no longer show them: the original pipeline's Phase 2 and Phase 3 prediction files are gone from `demo/`.

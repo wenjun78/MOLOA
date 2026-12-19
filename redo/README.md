@@ -7,6 +7,7 @@ modification on six-month cure) were artefacts. This folder holds the corrected 
 |---|---|
 | Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
 | Phase 3 | Entering a modification trial plan: **+12.3 points** current or paid off at six months (95% interval +8.1 to +16.5), **+5.0** at twelve (−1.4 to +11.4) |
+| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (ranking on origination data alone: 23%). The rank does not order loans once they are distressed |
 
 **[REPORT.md](REPORT.md)** has what was wrong, what each correction changes, every check and what the redone figures
 cannot say.
@@ -23,19 +24,24 @@ pip install numpy pandas pyarrow scikit-learn xgboost lifelines
 python redo/moloa_build.py  MOLOA_data/sample_orig_2022.txt MOLOA_data/sample_svcg_2022.txt MOLOA_data/redo MOLOA_data/moloa_master.parquet
 python redo/moloa_phase2.py MOLOA_data/redo/master_v2.parquet MOLOA_data/moloa_master.parquet demo/phase1_predictions.parquet redo/results_phase2.json
 python redo/moloa_phase3.py MOLOA_data/redo/panel.parquet MOLOA_data/redo/master_v2.parquet redo/results_phase3.json
+python redo/moloa_triage.py MOLOA_data/redo/master_v2.parquet MOLOA_data/redo/panel.parquet redo/results_triage.json --scores demo/review_facts.parquet
+python redo/demo_data.py    demo/moloa_demo.html demo/review_facts.parquet
 ```
 
-About one minute, four minutes and a minute and a half on two CPU cores. No GPU and no torch.
+About one minute, four minutes, a minute and a half and one minute on two CPU cores; the last script takes seconds. No GPU and no torch.
 
 | File | What it does |
 |---|---|
 | `moloa_build.py` | Reads the raw files, puts every loan-month on a clock that does not restart at a modification, keeps REO apart from "current", and writes the loan-month panel and a corrected master table. With the fourth argument it also rebuilds the notebook's derived columns the notebook's way and compares them with the saved master table. |
 | `moloa_phase2.py` | Month-six Cox model. Reproduces the first-published figure, then removes one fault at a time. |
 | `moloa_phase3.py` | Loan modification. Reproduces the first-published comparison, reruns it on the corrected clock, then estimates the effect with a sequential target-trial emulation. |
-| `results_phase2.json`, `results_phase3.json` | The output of the runs reported in `REPORT.md`. Aggregates only; no loan-level data. |
+| `moloa_triage.py` | The review rule. Scores every loan at month six with the redone Phase 2 model, out of fold, and reports what flagging the riskiest loans catches and whether the rank orders distressed loans. With `--scores` it writes one row of facts per loan for the demos. |
+| `demo_data.py` | Writes each demo loan's month-six rank, review flag and later path into `demo/moloa_demo.html`. |
+| `results_phase2.json`, `results_phase3.json`, `results_triage.json` | The output of the runs reported in `REPORT.md`. Aggregates only; no loan-level data. |
 
 ## What is not redone
 
-The notebook has not been re-run. Its Phase 2 agent and router figures, its Phase 3 policy comparison, and the Phase 2
-and Phase 3 values in `demo/` (the two prediction files and the per-loan examples in the browser demo) come from the
-original pipeline.
+The notebook has not been re-run. Its Phase 2 agent and router figures and its Phase 3 policy comparison come from the
+original pipeline. The demos no longer show them: `demo/review_facts.parquet` and the loans in the browser demo hold
+the redone month-six rank and what the monthly records show on the corrected clock, and the original pipeline's two
+Phase 2 and Phase 3 prediction files are gone from `demo/`. Phase 1 values in the demos are the notebook's.

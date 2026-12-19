@@ -12,7 +12,7 @@
 
 MOLOA examines whether mortgage credit decision support can be structured as **specialist models that coordinate across the loan lifecycle**, rather than one black-box classification performed only at loan origination.
 
-It models three decision points: **Phase 1, origination (month 0); Phase 2, early monitoring (month 6); Phase 3, distress intervention (first 60+ days-past-due episode)**. It passes an origination risk signal to monitoring, then uses observed outcomes and treatment-effect modelling to study possible intervention policies on distressed loans.
+It models three decision points: **Phase 1, origination (month 0); Phase 2, early monitoring (month 6); Phase 3, distress intervention (first 60+ days-past-due episode)**. It passes an origination risk signal to monitoring, then uses observed outcomes and treatment-effect modelling to study possible intervention policies on distressed loans. Since December 2026 Phase 3 is a review rule: it sends loans to human review and recommends no treatment for a single loan (section 4).
 
 **“Multi-agent” here means a coordinated collection of predictive/decision models.** These are not LLM tool-calling agents; the repo does not use LangGraph, RAG, A2A or generative AI to implement MOLOA. The primary technical areas are supervised ML, neural gating, survival analysis, causal inference and lifecycle integration.
 
@@ -94,7 +94,7 @@ flowchart TD
   Policy --> Trace
 ```
 
-**Execution environment:** the main implementation is a training/evaluation [Jupyter notebook](notebook/MOLOA_full_pipeline.ipynb), not a production microservice. Saved per-phase Parquet predictions support a separate read-only demonstration.
+**Execution environment:** the main implementation is a training/evaluation [Jupyter notebook](notebook/MOLOA_full_pipeline.ipynb), not a production microservice. Saved per-loan Parquet files support a separate read-only demonstration. The diagram shows the notebook's pipeline; in the repository's demos the Phase 3 policy box is replaced by the review rule described in section 4.
 
 ### Phase 1 — Origination
 
@@ -133,6 +133,8 @@ The number of actually modified loans is small (the notebook explicitly discusse
 
 **Redone in December 2026.** On a clock that does not restart, 413 of the 2,256 distressed loans were modified at some point, a median of 10 months after the first 60+ DPD month, and 252 within twelve months. The first version counted 201 within twelve months because its windows were keyed on the restarting loan-age field, and its six-month cure window closed before most modifications began. The redo estimates the effect of entering a modification trial plan with a sequential target-trial emulation, and finds no support for per-loan recommendations. See [redo/REPORT.md](redo/REPORT.md).
 
+**A review rule since December 2026.** The policy layer above is withdrawn: with no lasting effect established and no loans found to benefit more, a per-loan recommendation has nothing to stand on. Phase 3 now decides who a person should look at. At month six it flags the riskiest 5% of loans by the redone Phase 2 rank, which catches 37% of the defaults in months 7 to 24 (33% to 40%; ranking on origination data alone: 23%). When a loan first reaches 60+ DPD it goes to human review, every time, because the month-six rank does not order distressed loans (AUC 0.51 for getting worse within six months). Most of the flag's catch is loans already late by month six: flagging those alone catches 26% at half the budget. The browser demo and both CLI scripts implement this rule; the notebook keeps the original design. See [redo/REPORT.md](redo/REPORT.md).
+
 ## 5. Detailed end-to-end walkthrough
 
 1. **Ingest:** Load origination and servicing text data, link observations by loan identifier and define repayment events.
@@ -142,7 +144,7 @@ The number of actually modified loans is small (the notebook explicitly discusse
 5. **Coordinate:** Train LAR gate weights with entropy regularization; evaluate simple voting and conventional single-model baselines; separately model disagreement and escalation.
 6. **Carry forward:** Export Phase 1 per-loan predictions/gate activations for monitoring; do not treat later-stage features as if they existed at origination.
 7. **Monitor:** At month 6, derive repayment trajectory and equity measures, incorporate prior risk, fit Phase 2 specialists/router and Cox time-to-default model.
-8. **Intervene:** On the distressed subset only, estimate propensity, average and conditional treatment effects, uncertainty and decision-policy suggestions.
+8. **Intervene:** On the distressed subset only, estimate propensity, average and conditional treatment effects, uncertainty and decision-policy suggestions. (The notebook's design. The repository's demos now apply the review rule of section 4 instead.)
 9. **Integrate:** Align saved phase predictions by `LOAN_SEQ_NO` and render loan-lifecycle traces.
 10. **Demonstrate:** Use [`demo_full.py`](demo_full.py) for previously generated **model predictions** or [`predict.py`](predict.py) / the browser's What-if UI for **explicitly approximate illustrative scores**.
 
@@ -222,6 +224,7 @@ Other results **reported in the README**:
 - AEL escalates **21.8%** of applications under the modelled cost assumptions.
 - Phase 2 Cox C-index, **redone: 0.826 ± 0.012** over three repeats of five folds (origination data alone: 0.788). In the first-published figure, the scrutiny this document asked for found target leakage (the Phase 1 score was fitted on the loans it scored), cohort selection (loans already in default stayed in) and a loan-age field that restarts when a loan is modified.
 - Phase 3, **redone: +12.3 points** current or paid off six months after entering a modification trial plan (95% interval +8.1 to +16.5) and **+5.0** at twelve months (−1.4 to +11.4). The first-published IPTW cure effect came from the restarting loan-age field; the same definitions on a corrected clock give −27.9 points. **Still an observational estimate, not demonstrated causal benefit or a treatment recommendation.**
+- Review rule, **added December 2026**: flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (33% to 40%), against 23% from ranking on origination data alone and 26% from flagging, at half the budget, only the loans already late by month six. The rank does not order loans once they are distressed (AUC 0.51).
 - The README reports an inference benchmark, but [`results/phase1_inference_speed.csv`](results/phase1_inference_speed.csv) measures multiple batch sizes; throughput estimates on a Colab environment should not be described as production service capacity.
 
 **Documentation discrepancy, resolved:** the notebook's Phase 3 discussion mentioned an adjusted effect of about +5 to +20 pp and a propensity AUC around 0.89, while the README reported a larger effect and 0.94. All four figures are superseded by the December 2026 redo ([redo/REPORT.md](redo/REPORT.md)).
@@ -253,9 +256,9 @@ python demo_full.py --list
 python demo_full.py
 ```
 
-- [`predict.py`](predict.py) runs **manually specified approximation formulas**, not the complete trained ensemble. It is suitable for interface behaviour or sensitivity illustrations only. Do not compare its outputs to trained-model accuracy as though they were the same system.
-- [`demo_full.py`](demo_full.py) uses committed `phase*_predictions.parquet` files; it demonstrates already-computed research predictions. It does not retrain.
-- [`demo/moloa_demo.html`](demo/moloa_demo.html) is a standalone browser tour with a What-if approximation and saved examples.
+- [`predict.py`](predict.py) runs **manually specified approximation formulas**, not the complete trained ensemble. It is suitable for interface behaviour or sensitivity illustrations only. Do not compare its outputs to trained-model accuracy as though they were the same system. Its Phase 2 and Phase 3 sections apply the review rule to the month-six payment record given and quote cohort rates; they do not rank the applicant.
+- [`demo_full.py`](demo_full.py) uses two committed per-loan files: the notebook's Phase 1 predictions and `review_facts.parquet`, which holds each loan's month-six rank from the redone model, its review flag and what the monthly records show afterwards. It does not retrain.
+- [`demo/moloa_demo.html`](demo/moloa_demo.html) is a standalone browser tour with a What-if approximation and saved examples; each loan's Phase 2 and Phase 3 values come from the redone analysis.
 - [`notebook/MOLOA_full_pipeline.ipynb`](notebook/MOLOA_full_pipeline.ipynb) is the actual training and experimental pipeline. Reproduction requires independently licensed source data and the notebook environment; stored models are not committed.
 
 ## 11. Limitations and validation priorities
@@ -269,9 +272,9 @@ python demo_full.py
 | Calibration | Check whether numerical “default probabilities” are reliable across cohorts |
 | Monitoring | The unexpectedly high Cox concordance was label leakage, corrected in `redo/`; still open: calibration and time-varying risk for the redone model |
 | Causal estimation | Redone as a target-trial emulation with balanced covariates; still open: unrecorded reasons for entering a plan (E-value 1.43) and a single origination year |
-| Policy evaluation | Avoid claiming recommended interventions improve outcomes without proper validation |
+| Policy evaluation | Phase 3 no longer recommends a treatment. Still open: whether an early review changes a loan's path, which nothing here measures |
 | Operationalization | Add a versioned inference package, governed inputs, model registry, audit logging, monitoring and human review |
-| Reproducibility | Re-run the notebook with a cross-fitted hand-off on the corrected clock, so that its Phase 2 agent, router and policy outputs and the demo's prediction files match `redo/` |
+| Reproducibility | Re-run the notebook with a cross-fitted hand-off on the corrected clock, so that its Phase 2 agent, router and policy outputs match `redo/` |
 
 ## 12. Technical interview preparation
 

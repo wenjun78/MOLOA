@@ -20,13 +20,14 @@ Author: Lau Wen Jun
 
 ---
 
-MOLOA follows a residential mortgage through its full lifecycle: **origination** at month 0, **early monitoring** at month 6, and **distress intervention** at the first 60+ days-past-due event. It is evaluated on the Freddie Mac Single-Family Loan-Level Dataset (SFLLD) 2022.
+MOLOA follows a residential mortgage through its full lifecycle: **origination** at month 0, **early monitoring** at month 6, and **distress review** at the first 60+ days-past-due event. It is evaluated on the Freddie Mac Single-Family Loan-Level Dataset (SFLLD) 2022.
 
 > **Correction, December 2026.** The Phase 2 and Phase 3 figures first published here (the month-six Cox
 > concordance and the effect of loan modification) were artefacts of label leakage and of a
 > loan-age field that restarts when a loan is modified. Both phases were redone from the raw files. The
 > corrected results are below, and **[redo/REPORT.md](redo/REPORT.md)** has the full account. The notebook has
-> not been re-run, and the Phase 2 and Phase 3 values in the demos come from the original pipeline.
+> not been re-run. The demos' Phase 2 and Phase 3 values come from the redone analysis, and Phase 3 is now a
+> review rule: it sends loans to human review and recommends no treatment for a single loan.
 
 ## Detailed research and engineering case study
 
@@ -42,10 +43,10 @@ cd MOLOA
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Score two example applicants across all three phases (no data files needed)
+# 3. Follow two example applicants through all three phases (no data files needed)
 python predict.py --demo
 
-# 4. Trace one real loan through all three phases (reads the committed prediction files)
+# 4. Trace one real loan through all three phases (reads the committed per-loan files)
 python demo_full.py
 
 # 5. Open the interactive demo — locally or at the live link:
@@ -72,7 +73,7 @@ MOLOA addresses each with one phase.
 |-------|---------|--------------|----------------|
 | **Phase 1 — Origination** | Month 0 | Decomposed credit decisioning across 5 domain agents | Learned Agent Router (LAR), Conflict Arbitration Network (CAN), Adaptive Escalation Logic (AEL) |
 | **Phase 2 — Early Monitoring** | Month 6 | Survival modelling with lifecycle carry-forward | Cox proportional-hazards model, KalmanHD trajectory features |
-| **Phase 3 — Distress Intervention** | First 60+DPD | Effect of entering a modification trial plan | Sequential target-trial emulation, propensity weighting with a doubly robust check |
+| **Phase 3 — Distress Review** | Month 6 and first 60+DPD | Sends loans to human review; recommends no treatment for a single loan | Review rule on the Phase 2 rank; sequential target-trial emulation of trial plans as the evidence a reviewer has |
 
 The Phase 1 routed probability is carried forward as an explicit feature into
 Phase 2 — the lifecycle hand-off, not just a boundary. In the redo the carried-forward
@@ -97,18 +98,26 @@ Evaluated on 50,000 loans, 1.82% default prevalence (1:54 class imbalance),
 
 **Phase 2 — survival (redone).** Month-six Cox concordance **0.826 ± 0.012** (three repeats
 of 5-fold CV; 48,889 loans still at risk at month six, 793 defaults in months 7–24),
-against 0.788 from origination data alone. The riskiest 5% of loans at month six hold 36%
-of the later defaults, against 23% from origination data alone. KalmanHD features add
-under 0.002 overall and lift concordance from 0.79 to 0.84 among loans already late by
-month six. The first-published figure was label leakage.
+against 0.788 from origination data alone. KalmanHD features add under 0.002 overall and
+lift concordance from 0.79 to 0.84 among loans already late by month six. The
+first-published figure was label leakage.
 
-**Phase 3 — causal (redone).** A sequential target-trial emulation of entering a
-modification trial plan. Loans that enter are current or paid off **+12.3 pp** more often
-six months later (95% CI [+8.1, +16.5]), when a completed plan has just set the loan to
-current, and **+5.0 pp** more often at twelve months ([−1.4, +11.4]; 295 entrants, 3,467
-comparison loan-months). A lasting effect is not established, and a T-learner finds no
-loans that benefit more. The first-published effect came from the restarting loan-age
-field: the same definitions on a corrected clock give −27.9 pp.
+**Phase 3 — review rule.** At month six the riskiest 5% of loans by the Phase 2 rank are
+flagged for early review. The flag catches 290 of the 793 defaults in months 7–24
+(**37%**, 95% interval 33–40%; ranking on origination data alone: 23%), and 12% of flagged
+loans default against 1.6% of all loans. Two limits: flagging only the loans already late
+by month six catches 26% at half the budget, and the rank does not order loans once they
+are distressed (AUC 0.51 for getting worse within six months). So every loan that reaches
+60+ days late goes to human review, not the highest-ranked first.
+
+**Phase 3 — evidence on trial plans (redone).** A sequential target-trial emulation of
+entering a modification trial plan. Loans that enter are current or paid off **+12.3 pp**
+more often six months later (95% CI [+8.1, +16.5]), when a completed plan has just set the
+loan to current, and **+5.0 pp** more often at twelve months ([−1.4, +11.4]; 295 entrants,
+3,467 comparison loan-months). A lasting effect is not established, and a T-learner finds
+no loans that benefit more, so MOLOA recommends no treatment for a single loan. The
+first-published effect came from the restarting loan-age field: the same definitions on a
+corrected clock give −27.9 pp.
 
 What was wrong, each correction and every check: [redo/REPORT.md](redo/REPORT.md).
 
@@ -128,15 +137,16 @@ Inference: 3.60 ms per loan, ~91,000 loans/sec on a Colab T4.
 Three ways to see MOLOA in action. All run without a GPU and are robust to
 library-version differences.
 
-> **Note.** The Phase 2 and Phase 3 values these demos show (updated probabilities, Cox
-> hazards, treatment effects and recommended actions) come from the original pipeline,
-> before the December 2026 redo. They illustrate the lifecycle trace; they are not current
-> results, and the redo does not support per-loan treatment recommendations.
+> **Note.** The Phase 2 and Phase 3 values these demos show come from the December 2026
+> redo: each loan's month-six rank is scored by a model that never saw that loan's outcome,
+> and months are counted on a clock that does not restart when a loan is modified. Phase 1
+> values are the notebook's.
 
-### 1. `predict.py` — score an applicant across all three phases
+### 1. `predict.py` — follow an applicant through all three phases
 
-Scores a hypothetical applicant through Phase 1 → 2 → 3 using a lightweight,
-self-contained approximation of the trained models. Needs no data files.
+Follows a hypothetical applicant through Phase 1 → 2 → 3. Phase 1 uses a lightweight
+approximation of the trained models; Phases 2 and 3 apply the review rule to the month-six
+payment record you give. Needs no data files.
 
 ```bash
 # Built-in strong vs weak applicants
@@ -149,30 +159,26 @@ python predict.py --input applicant_strong.json
 python predict.py --fico 650 --dti 40 --ltv 90 --rate 7.5 --upb 300000 --months-late 2
 ```
 
-> **Note.** `predict.py` uses a calibrated *approximation* of the trained models
-> (the same approach as the "What-if" tab in the HTML demo below), so it can score
-> hypothetical applicants interactively. The actual trained-model outputs are the
-> prediction files in `demo/` that `demo_full.py` reads, and the results reported
-> in the benchmark.
+> **Note.** `predict.py` *approximates* Phase 1 (the same approach as the "What-if" tab in
+> the HTML demo below) and does not rank a made-up loan at month six: that rank needs the
+> model in `redo/moloa_triage.py`. Real loans' Phase 1 outputs and month-six ranks are in
+> the files in `demo/` that `demo_full.py` reads.
 
 ### 2. `demo_full.py` — trace one real loan through its lifecycle
 
-Reads the committed prediction files in `demo/` and follows a single real loan
-across all three phases: approved at origination, risk updated at month 6, and an
-intervention recommendation at distress.
+Reads the committed per-loan files in `demo/` and follows a single real loan across all
+three phases: the origination decision, the month-six rank and review flag, and, if the
+loan became distressed, the human-review decision and what the monthly records show next.
 
 ```bash
-# Auto-pick an interesting loan present in all three phases
+# Auto-pick a loan that was flagged at month six and later became distressed
 python demo_full.py
 
-# List the top demo candidates (shows the total count too)
+# List a few demo candidates of each kind
 python demo_full.py --list
 
-# List every loan present in all three phases
-python demo_full.py --all
-
 # Trace a specific loan
-python demo_full.py --loan F22Q20008051
+python demo_full.py --loan F22Q20028192
 ```
 
 ### 3. `demo/moloa_demo.html` — interactive browser demo
@@ -184,7 +190,7 @@ and a live "What-if" scorer). Just open the file — no server, no install.
 
 In the **What-if** tab, drag the **FICO** slider to flip the decision between
 APPROVE and DENY, and set **M6 Max Delinquency** to 2 or higher to trigger the
-Phase 3 distress path.
+Phase 3 review.
 
 ---
 
@@ -192,7 +198,7 @@ Phase 3 distress path.
 
 The demos above run on their own. To rebuild everything from the raw data, run the
 notebook end-to-end on Google Colab (T4 GPU recommended). To reproduce the redone Phase 2
-and Phase 3 results, run the three scripts in [`redo/`](redo/README.md) on the same two
+and Phase 3 results, run the scripts in [`redo/`](redo/README.md) on the same two
 files; they need no GPU.
 
 The Freddie Mac SFLLD is **not redistributable**, so the raw files are not in this
@@ -215,9 +221,9 @@ repository. Obtain them yourself (free):
 
 > The raw SFLLD files and the trained model pickles (`phase*_models.pkl`) are not
 > included — the dataset is not redistributable under Freddie Mac's terms, and the
-> models are regenerated by running the notebook. The three small
-> `phase*_predictions.parquet` files **are** included in `demo/` so the demos run
-> without any download.
+> models are regenerated by running the notebook. Two small per-loan files
+> (`phase1_predictions.parquet` and `review_facts.parquet`) **are** included in `demo/` so
+> the demos run without any download.
 
 ---
 
@@ -240,7 +246,9 @@ repository. Obtain them yourself (free):
 │   ├── moloa_build.py                # Raw files -> loan-month panel on a corrected clock
 │   ├── moloa_phase2.py               # Month-six Cox model, one correction at a time
 │   ├── moloa_phase3.py               # Modification: sequential target-trial emulation
-│   └── results_phase*.json           # Output of the reported runs
+│   ├── moloa_triage.py               # Review rule: what the month-six rank catches
+│   ├── demo_data.py                  # Writes each demo loan's redone facts into the page
+│   └── results_*.json                # Output of the reported runs
 ├── results/
 │   ├── phase1_benchmark_results.csv  # 10-model benchmark (single split)
 │   ├── phase1_benchmark_cv_folds.csv # 5-fold cross-validation AUC
@@ -250,8 +258,7 @@ repository. Obtain them yourself (free):
 └── demo/
     ├── moloa_demo.html               # Demo 3: interactive browser walkthrough
     ├── phase1_predictions.parquet    # Phase 1 predictions (read by demo_full.py)
-    ├── phase2_predictions.parquet    # Phase 2 predictions
-    └── phase3_predictions.parquet    # Phase 3 predictions
+    └── review_facts.parquet          # Month-six rank, review flag and later path per loan
 ```
 
 ---
