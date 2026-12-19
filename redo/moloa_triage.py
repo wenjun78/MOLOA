@@ -2,9 +2,10 @@
 
     python moloa_triage.py MASTER_V2.parquet PANEL.parquet OUT.json [--scores SCORES.parquet] [--repeats 3] [--boot 1000]
 
-MASTER_V2 and PANEL are written by moloa_build.py. The model is the redone Phase 2 model of moloa_phase2.py (its
-model 5), fitted and scored the same way, so every loan's month-six risk comes from a model that never saw that
-loan's outcome.
+MASTER_V2 and PANEL are written by moloa_build.py. The model is the adopted Phase 2 model of moloa_phase2.py (its
+model 7a: the Phase 1 score comes from a logistic regression), fitted and scored the same way, so every loan's
+month-six risk comes from a model that never saw that loan's outcome. "Origination data alone" is the same
+model without the month-six features (its model 8a).
 
 Part 1  A review rule at month six. Each loan in the landmark cohort gets a percentile: its rank within its test
         fold, averaged over the repeats. The script reports what flagging the riskiest loans at month six would
@@ -32,7 +33,7 @@ from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from moloa_phase2 import (  # noqa: E402
-    K, ORIG_COX, PHASE1_CLEAN, SUMMARIES, cross_fit, fit_cox, kalman_features, metrics, month_six_features, prepare,
+    ADOPTED, K, ORIG_COX, PHASE1_CLEAN, SUMMARIES, cross_fit, fit_cox, kalman_features, metrics, month_six_features, prepare,
 )  # fmt: skip
 from moloa_phase3 import BAD_EXIT, GOOD_EXIT, REO, UNKNOWN_EXIT, state_after  # noqa: E402
 
@@ -147,7 +148,7 @@ def main() -> None:
         fold = np.empty(len(m), dtype=int)
         for k, (_, te) in enumerate(StratifiedKFold(K, shuffle=True, random_state=42 + rep).split(m, y_true)):
             fold[te] = k
-        score = {"phase1_score": cross_fit(m, fold, y_true, PHASE1_CLEAN, "xgb")[:, land_i]}
+        score = {"phase1_score": cross_fit(m, fold, y_true, PHASE1_CLEAN, "lr")[:, land_i]}  # the adopted Phase 1 score
         kh_f, kh_r = kalman_features(m, fold)
         kal = {"M6_KALMANHD_FORECAST": kh_f[:, land_i], "M6_KALMANHD_RESIDUAL": kh_r[:, land_i]}
         for name, features, extra in (("redone", ORIG_COX + SUMMARIES, {**score, **kal}), ("origination", ORIG_COX, score)):
@@ -159,7 +160,8 @@ def main() -> None:
     n = len(land)
 
     res: dict = {"repeats": a.repeats, "cohort": {"loans": n, "defaults_months_7_to_24": int(event.sum()), "rate": float(event.mean())}}
-    # the same fits as moloa_phase2.py: these must equal its models 5 and 6a
+    # the same fits as moloa_phase2.py: these must equal its models 7a (the adopted one) and 8a
+    res["phase2_model"] = ADOPTED
     res["same_fits_as_phase2"] = {
         name: {key: float(np.mean([r[key] for r in rows])) for key in ("c", "recall_top1", "precision_top1", "recall_top5", "precision_top5", "recall_top10", "precision_top10")}
         for name, rows in checks.items()

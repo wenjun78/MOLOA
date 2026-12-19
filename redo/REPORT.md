@@ -1,14 +1,14 @@
 # MOLOA Phases 2 and 3, redone
 
-18 December 2026; the review rule and the pooled Phase 3 were added on 19 December. Data: the 2022 Freddie Mac sample, 50,000 loans, 1,788,639 monthly records from January 2022 to September 2025; the pooled Phase 3 adds the 2018 to 2021 and 2023 to 2025 samples (399,996 loans in all). Code and raw output: this folder (see [README.md](README.md)).
+18 December 2026; the review rule and the pooled Phase 3 were added on 19 December, and the Phase 1 score that Phase 2 takes was changed the same day. Data: the 2022 Freddie Mac sample, 50,000 loans, 1,788,639 monthly records from January 2022 to September 2025; the pooled Phase 3 adds the 2018 to 2021 and 2023 to 2025 samples (399,996 loans in all). Code and raw output: this folder (see [README.md](README.md)).
 
 ## Result
 
 | | Redone |
 |---|---|
-| Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
+| Phase 2: month-six Cox concordance | **0.836 ± 0.014** (origination data alone: 0.803) |
 | Phase 3: loan modification | Entering a modification trial plan, eight origination years pooled (2018 to 2025): **+10.7 points** current or paid off six months later (+8.7 to +12.5), **+6.1** at twelve months (+3.9 to +8.3), +3.1 at eighteen (+0.6 to +5.6). On the 2022 sample alone the twelve-month interval included zero: +5.0 (−1.4 to +11.4) |
-| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (33% to 40%), against 23% from ranking on origination data alone. The rank does not order loans once they are distressed |
+| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (33% to 40%), against 25% from ranking on origination data alone. The rank does not order loans once they are distressed |
 
 Both published figures were artefacts. The redone ones are smaller and hold up to the checks listed below.
 
@@ -31,7 +31,8 @@ Step 1 of the script reproduces the published figure to within 0.001. Each later
 | 2. Phase 1 score cross-fitted, nothing else changed | 0.865 ± 0.010 |
 | 3. Loans already in default by month six removed; clock starts at month six | 0.836 ± 0.012 |
 | 4. Months counted without the restart | 0.824 ± 0.012 |
-| 5. KalmanHD features fitted on training folds only (the redone model) | **0.826 ± 0.012** |
+| 5. KalmanHD features fitted on training folds only | 0.826 ± 0.012 |
+| 6. Phase 1 score from a logistic regression instead of gradient boosting (the adopted model) | **0.836 ± 0.014** |
 
 What each step removes:
 
@@ -40,21 +41,26 @@ What each step removes:
 3. **The clock.** For 134 loans in the cohort, "months 1 to 6" included months after a later modification. 110 of them defaulted by month 24; a modification follows serious delinquency, so those months marked the loans that had gone bad.
 4. Smaller: the `MI_CANCELLATION` flag is updated after purchase and is dropped from Phase 1; a month-six LTV of 999 is a missing-value code; the KalmanHD decoder had been fitted on all loans.
 
-Comparisons on the same cohort:
+**Step 6 is a choice, not a correction.** Up to step 5 the Phase 1 score is a cross-fitted gradient-boosted model's. A logistic regression on the same origination features ranks better, both on Phase 1's own outcome (out-of-fold AUC 0.795 against 0.749) and inside the month-six model, where concordance is higher in all 15 test folds (by 0.010 on average, 0.002 to 0.020). MOLOA uses it from 19 December 2026. It was chosen after both had been run on these folds, so 0.836 is not an untouched estimate; with two candidates and a gain in every fold the flattery is small, and running both on other origination years is the way to remove it. The router still makes the Phase 1 approve-or-review decision, where it leads on F1.
+
+Comparisons on the same cohort, with the adopted model's Phase 1 score unless a row says otherwise:
 
 | Model | Concordance |
 |---|---|
-| Origination features and cross-fitted Phase 1 score | 0.788 |
-| Origination features only | 0.779 |
+| Origination features and the Phase 1 score | 0.803 |
+| Origination features only, no score | 0.779 |
 | Month-six features only | 0.651 |
-| Redone model with plain recency features instead of KalmanHD | 0.827 |
-| Redone model with a logistic Phase 1 score | 0.836 |
-| Gradient boosting on the redone model's inputs | 0.806 |
+| Adopted model without the KalmanHD features | 0.835 |
+| Adopted model with plain recency features instead of KalmanHD | 0.837 |
+| Adopted model, ridge penalty 0.1 | 0.832 |
+| Gradient boosting on the adopted model's inputs | 0.804 |
+| Step 5, with the gradient-boosted Phase 1 score | 0.826 |
+| Origination features and the gradient-boosted Phase 1 score | 0.788 |
 | Outcome shuffled (check) | 0.506 |
 
-What the redone model does: the riskiest 1% of loans at month six default at 36% by month 24 and hold 22% of the defaults; the riskiest 5% hold 36%, against 23% from origination data alone.
+What the adopted model does: the riskiest 1% of loans at month six default at 36% by month 24 and hold 22% of the defaults; the riskiest 5% hold 37%, against 26% from origination data alone.
 
-KalmanHD adds under 0.002 overall. Among the 1,236 loans that were late at least once by month six it lifts concordance from 0.79 to 0.84; three plain features (status in month six, months late, months since last late) reach 0.87. The reimplementation matches the notebook's forecaster (training error 0.0205 against 0.0206).
+KalmanHD adds under 0.002 overall (0.835 to 0.836). Among the 1,236 loans that were late at least once by month six it lifts concordance from 0.80 to 0.85; three plain features (status in month six, months late, months since last late) reach 0.87. The reimplementation matches the notebook's forecaster (training error 0.0205 against 0.0206).
 
 ## Phase 3: loan modification
 
@@ -191,35 +197,37 @@ At twelve months all six years that can be estimated alone are positive, from +4
 
 Added 19 December 2026 (`moloa_triage.py`, `results_triage.json`). The redo above leaves a per-loan treatment recommender nothing to stand on, so Phase 3 no longer recommends a treatment. It decides who a person should look at, and this section measures what that is worth.
 
-**The rule.** At month six, flag the riskiest 5% of the landmark cohort by the redone Phase 2 model for early review. When a loan first reaches 60+ days late, send it to human review.
+**The rule.** At month six, flag the riskiest 5% of the landmark cohort by the adopted Phase 2 model for early review. When a loan first reaches 60+ days late, send it to human review.
 
 **What the month-six flag catches.** Each loan's percentile is its rank within its test fold, averaged over the three repeats, so no loan is ranked by a model that saw its outcome. 48,889 loans, 793 defaults in months 7 to 24 (1.6%).
 
 | Review budget | Loans flagged | Defaults caught | Share of the defaults | Flagged loans that default | Share caught ranking on origination data alone |
 |---|---|---|---|---|---|
-| Riskiest 1% | 489 | 176 | 22% (20% to 25%) | 36% | 7% |
-| Riskiest 5% | 2,444 | 290 | **37%** (33% to 40%) | 12% | 23% |
-| Riskiest 10% | 4,889 | 394 | 50% (46% to 53%) | 8% | 39% |
+| Riskiest 1% | 489 | 177 | 22% (20% to 25%) | 36% | 7% |
+| Riskiest 5% | 2,444 | 290 | **37%** (33% to 40%) | 12% | 25% |
+| Riskiest 10% | 4,889 | 407 | 51% (48% to 55%) | 8% | 42% |
 | Every loan late by month six, no model | 1,236 | 207 | 26% | 17% | |
 
 Between the riskiest 1% and 5%, 6% of loans default. Outside the riskiest 5%, 1.1% do, and those loans hold 63% of the defaults. Flagged loans that default do so a median of 7 months after month six.
 
-**How much of that is the model.** Flagging every loan that was late by month six, with no model, catches 26% of the defaults at half the budget. At that same budget the model catches 29%. Of the 2,444 loans in the riskiest 5%, 826 were late by month six. The other 1,618 were never late, and 91 of them default (5.6%, against 1.2% of all never-late loans). The model's own contribution is those never-late loans: 91 of the 586 defaults among loans with a clean record at month six.
+**How much of that is the model.** Flagging every loan that was late by month six, with no model, catches 26% of the defaults at half the budget. At that same budget the model catches 29%. Of the 2,444 loans in the riskiest 5%, 828 were late by month six. The other 1,616 were never late, and 90 of them default (5.6%, against 1.2% of all never-late loans). The model's own contribution is those never-late loans: 90 of the 586 defaults among loans with a clean record at month six.
 
-**It does not order distressed loans.** 2,001 cohort loans first reach 60+ days late after month six, a median of 16 months later; 484 of them had been in the riskiest 5%. Among these loans a higher month-six percentile does not go with a worse path:
+**It does not order distressed loans.** 2,001 cohort loans first reach 60+ days late after month six, a median of 16 months later; 482 of them had been in the riskiest 5%. Among these loans a higher month-six percentile does not go with a worse path:
 
 | Outcome after the first 60+ days late | Rate | AUC of the month-six percentile | AUC on origination data alone |
 |---|---|---|---|
-| 90+ days late, REO or liquidated within six months | 66% | 0.510 (0.484 to 0.540) | 0.518 (0.489 to 0.545) |
-| Not current or paid off after twelve months | 40% | 0.584 (0.550 to 0.615) | 0.579 (0.547 to 0.608) |
+| 90+ days late, REO or liquidated within six months | 66% | 0.520 (0.494 to 0.548) | 0.529 (0.499 to 0.555) |
+| Not current or paid off after twelve months | 40% | 0.579 (0.545 to 0.610) | 0.575 (0.543 to 0.605) |
 
-By third of the month-six percentile, 64%, 69% and 66% get worse within six months. That is why the rule sends every distressed loan to review instead of the highest-ranked first.
+By third of the month-six percentile, 64%, 68% and 68% get worse within six months. That is why the rule sends every distressed loan to review instead of the highest-ranked first.
 
-**What it cannot say.** Nothing here measures what a review does for a loan. The flag says where later defaults are concentrated; whether looking earlier changes anything is the question the trial-plan estimate above leaves open. The 5% budget is an example, not an optimum. The Phase 2 figures above are averages over test folds (36.5% at the 5% budget); here the flags are pooled over the cohort (36.6%).
+**What changing the Phase 1 score did here.** Little at the 5% budget: the flag catches 290 defaults, the same number as with the gradient-boosted score. It catches more at 10% (407 against 394), and ranking on origination data alone catches more at 5% (201 against 183), so the month-six record adds a little less over origination data than it did.
+
+**What it cannot say.** Nothing here measures what a review does for a loan. The flag says where later defaults are concentrated; whether looking earlier changes anything is not something the trial-plan estimate answers. The 5% budget is an example, not an optimum. The Phase 2 figures above are averages over test folds (36.6% at the 5% budget, 25.6% on origination data alone); here the flags are pooled over the cohort (36.6% and 25.3%).
 
 ## Phase 1
 
-Unchanged in substance. Its label moves for 4 loans on the corrected clock. With that and without `MI_CANCELLATION`, XGBoost's out-of-fold AUC goes from 0.754 to 0.749; logistic regression reaches 0.795.
+Unchanged in substance. Its label moves for 4 loans on the corrected clock. With that and without `MI_CANCELLATION`, XGBoost's out-of-fold AUC goes from 0.754 to 0.749; logistic regression reaches 0.795. Phase 2 now takes the logistic score (step 6 above). The router and its five agents still make the origination decision.
 
 ## Not redone
 

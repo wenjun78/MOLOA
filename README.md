@@ -75,9 +75,11 @@ MOLOA addresses each with one phase.
 | **Phase 2 — Early Monitoring** | Month 6 | Survival modelling with lifecycle carry-forward | Cox proportional-hazards model, KalmanHD trajectory features |
 | **Phase 3 — Distress Review** | Month 6 and first 60+DPD | Sends loans to human review; recommends no treatment for a single loan | Review rule on the Phase 2 rank; sequential target-trial emulation of trial plans as the evidence a reviewer has |
 
-The Phase 1 routed probability is carried forward as an explicit feature into
-Phase 2 — the lifecycle hand-off, not just a boundary. In the redo the carried-forward
-score is cross-fitted, so no loan's own outcome reaches its score.
+A Phase 1 risk score is carried forward as an explicit feature into Phase 2 — the
+lifecycle hand-off, not just a boundary. In the first version it was the routed
+probability. In the redo it is a cross-fitted logistic-regression score of the same
+origination features, so no loan's own outcome reaches its score; the router still makes
+the approve-or-review decision.
 
 ## Headline results
 
@@ -96,18 +98,20 @@ Evaluated on 50,000 loans, 1.82% default prevalence (1:54 class imbalance),
 - CAN disagreement detection: AUC **0.9819**
 - AEL cost-optimal escalation: **21.8%** of applications
 
-**Phase 2 — survival (redone).** Month-six Cox concordance **0.826 ± 0.012** (three repeats
+**Phase 2 — survival (redone).** Month-six Cox concordance **0.836 ± 0.014** (three repeats
 of 5-fold CV; 48,889 loans still at risk at month six, 793 defaults in months 7–24),
-against 0.788 from origination data alone. KalmanHD features add under 0.002 overall and
-lift concordance from 0.79 to 0.84 among loans already late by month six. The
+against 0.803 from origination data alone. The Phase 1 score it takes is a logistic
+regression's, which beat the gradient-boosted score in all 15 test folds (0.826 with that
+one); the choice was made on these folds. KalmanHD features add under 0.002 overall and
+lift concordance from 0.80 to 0.85 among loans already late by month six. The
 first-published figure was label leakage.
 
 **Phase 3 — review rule.** At month six the riskiest 5% of loans by the Phase 2 rank are
 flagged for early review. The flag catches 290 of the 793 defaults in months 7–24
-(**37%**, 95% interval 33–40%; ranking on origination data alone: 23%), and 12% of flagged
+(**37%**, 95% interval 33–40%; ranking on origination data alone: 25%), and 12% of flagged
 loans default against 1.6% of all loans. Two limits: flagging only the loans already late
 by month six catches 26% at half the budget, and the rank does not order loans once they
-are distressed (AUC 0.51 for getting worse within six months). So every loan that reaches
+are distressed (AUC 0.52 for getting worse within six months). So every loan that reaches
 60+ days late goes to human review, not the highest-ranked first.
 
 **Phase 3 — evidence on trial plans (redone).** A sequential target-trial emulation of

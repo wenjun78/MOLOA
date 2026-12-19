@@ -5,9 +5,9 @@ modification on six-month cure) were artefacts. This folder holds the corrected 
 
 | | Redone |
 |---|---|
-| Phase 2: month-six Cox concordance | **0.826 ± 0.012** (origination data alone: 0.788) |
+| Phase 2: month-six Cox concordance | **0.836 ± 0.014** (origination data alone: 0.803) |
 | Phase 3 | Entering a modification trial plan, eight origination years pooled (2018 to 2025): **+10.7 points** current or paid off at six months (95% interval +8.7 to +12.5), **+6.1** at twelve (+3.9 to +8.3; on the 2022 sample alone +5.0, −1.4 to +11.4) |
-| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (ranking on origination data alone: 23%). The rank does not order loans once they are distressed |
+| Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (ranking on origination data alone: 25%). The rank does not order loans once they are distressed |
 
 **[REPORT.md](REPORT.md)** has what was wrong, what each correction changes, every check and what the redone figures
 cannot say.
@@ -54,12 +54,12 @@ python redo/recount_trials.py MOLOA_data/sample_perf_2023.txt 12
 | File | What it does |
 |---|---|
 | `moloa_build.py` | Reads the raw files in either layout (before and from Release 47), puts every loan-month on a clock that does not restart at a modification, keeps REO apart from "current", and writes the loan-month panel and a corrected master table. With the fourth argument it also rebuilds the notebook's derived columns the notebook's way and compares them with the saved master table. |
-| `moloa_phase2.py` | Month-six Cox model. Reproduces the first-published figure, then removes one fault at a time. |
+| `moloa_phase2.py` | Month-six Cox model. Reproduces the first-published figure, removes one fault at a time, then compares the two Phase 1 scores it could take. |
 | `moloa_phase3.py` | Loan modification. Reproduces the first-published comparison, reruns it on the corrected clock, then estimates the effect with a sequential target-trial emulation. |
 | `moloa_phase3_years.py` | The same Phase 3 estimate on several origination years pooled, through `moloa_phase3.py`'s own functions. |
 | `recount_trials.py` | An independent recount of one year's entrants, comparison months and unweighted outcome rates, straight from the raw monthly file. Checks how the files are read and how the trials are built. |
 | `PLAN_more_years.md` | What the pooled analyses would be and how they would be read. The plan and its addendum were each committed before any estimate on the years they add was computed. |
-| `moloa_triage.py` | The review rule. Scores every loan at month six with the redone Phase 2 model, out of fold, and reports what flagging the riskiest loans catches and whether the rank orders distressed loans. With `--scores` it writes one row of facts per loan for the demos. |
+| `moloa_triage.py` | The review rule. Scores every loan at month six with the adopted Phase 2 model, out of fold, and reports what flagging the riskiest loans catches and whether the rank orders distressed loans. With `--scores` it writes one row of facts per loan for the demos. |
 | `demo_data.py` | Writes each demo loan's month-six rank, review flag and later path into `demo/moloa_demo.html`. |
 | `results_phase2.json`, `results_phase3.json`, `results_phase3_years.json`, `results_phase3_2018_2025.json`, `results_triage.json` | The output of the runs reported in `REPORT.md`. Aggregates only; no loan-level data. |
 

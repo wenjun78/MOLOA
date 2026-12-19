@@ -5,24 +5,25 @@
   "defaults_months_7_to_24": 793,
   "rate": 0.016220417680868907
  },
+ "phase2_model": "7a redone model with a logistic Phase 1 score",
  "same_fits_as_phase2": {
   "redone": {
-   "c": 0.8259825707903955,
-   "recall_top1": 0.2195350143389211,
-   "precision_top1": 0.35510204081632657,
-   "recall_top5": 0.3648764134617191,
-   "precision_top5": 0.1183660025410144,
-   "recall_top10": 0.4863912027477601,
-   "precision_top10": 0.07888142988490829
+   "c": 0.8363222800379335,
+   "recall_top1": 0.22208847353361955,
+   "precision_top1": 0.35918367346938773,
+   "recall_top5": 0.36620747415342464,
+   "precision_top5": 0.11877220907471912,
+   "recall_top10": 0.5187055559975366,
+   "precision_top10": 0.0841303893471684
   },
   "origination": {
-   "c": 0.7884209752931245,
-   "recall_top1": 0.06774522643833895,
-   "precision_top1": 0.11020408163265308,
-   "recall_top5": 0.23041520063879226,
-   "precision_top5": 0.07486687155334158,
-   "recall_top10": 0.3921511848507997,
-   "precision_top10": 0.06367675365693069
+   "c": 0.8026994620814657,
+   "recall_top1": 0.0706388897713175,
+   "precision_top1": 0.11428571428571427,
+   "recall_top5": 0.2557430800067634,
+   "precision_top5": 0.08304461279634048,
+   "recall_top10": 0.4268152992933959,
+   "precision_top10": 0.06926738214581286
   }
  },
  "part1_review_rule_at_month_six": {
@@ -37,20 +38,20 @@
    "redone": {
     "flagged": 489,
     "share_of_cohort": 0.010002249994886376,
-    "defaults_caught": 176,
-    "recall": 0.22194199243379573,
-    "precision": 0.35991820040899797,
+    "defaults_caught": 177,
+    "recall": 0.223203026481715,
+    "precision": 0.3619631901840491,
     "recall_interval_95": [
-     0.1957,
-     0.2473
+     0.1962,
+     0.2476
     ],
-    "flagged_and_late_by_month_six": 488,
+    "flagged_and_late_by_month_six": 489,
     "flagged_never_late": {
-     "flagged": 1,
-     "share_of_cohort": 2.0454498967047802e-05,
+     "flagged": 0,
+     "share_of_cohort": 0.0,
      "defaults_caught": 0,
      "recall": 0.0,
-     "precision": 0.0,
+     "precision": NaN,
      "defaults_among_never_late": 586
     },
     "months_from_month_six_to_default": {
@@ -64,9 +65,9 @@
    "origination": {
     "flagged": 489,
     "share_of_cohort": 0.010002249994886376,
-    "defaults_caught": 56,
-    "recall": 0.07061790668348046,
-    "precision": 0.11451942740286299
+    "defaults_caught": 55,
+    "recall": 0.06935687263556116,
+    "precision": 0.11247443762781185
    }
   },
   "riskiest_5_percent": {
@@ -77,16 +78,16 @@
     "recall": 0.3656998738965952,
     "precision": 0.11865793780687398,
     "recall_interval_95": [
-     0.3333,
-     0.4002
+     0.3337,
+     0.3998
     ],
-    "flagged_and_late_by_month_six": 826,
+    "flagged_and_late_by_month_six": 828,
     "flagged_never_late": {
-     "flagged": 1618,
-     "share_of_cohort": 0.033095379328683346,
-     "defaults_caught": 91,
-     "recall": 0.11475409836065574,
-     "precision": 0.05624227441285538,
+     "flagged": 1616,
+     "share_of_cohort": 0.03305447033074925,
+     "defaults_caught": 90,
+     "recall": 0.11349306431273644,
+     "precision": 0.055693069306930694,
      "defaults_among_never_late": 586
     },
     "months_from_month_six_to_default": {
@@ -100,77 +101,77 @@
    "origination": {
     "flagged": 2444,
     "share_of_cohort": 0.04999079547546483,
-    "defaults_caught": 183,
-    "recall": 0.23076923076923078,
-    "precision": 0.0748772504091653
+    "defaults_caught": 201,
+    "recall": 0.25346784363177804,
+    "precision": 0.08224222585924713
    }
   },
   "riskiest_10_percent": {
    "redone": {
     "flagged": 4889,
     "share_of_cohort": 0.1000020454498967,
-    "defaults_caught": 394,
-    "recall": 0.4968474148802018,
-    "precision": 0.08058907752096543,
+    "defaults_caught": 407,
+    "recall": 0.5132408575031526,
+    "precision": 0.0832481079975455,
     "recall_interval_95": [
-     0.4624,
-     0.5298
+     0.4834,
+     0.5469
     ],
-    "flagged_and_late_by_month_six": 949,
+    "flagged_and_late_by_month_six": 909,
     "flagged_never_late": {
-     "flagged": 3940,
-     "share_of_cohort": 0.08059072593016835,
-     "defaults_caught": 191,
-     "recall": 0.2408575031525851,
-     "precision": 0.048477157360406094,
+     "flagged": 3980,
+     "share_of_cohort": 0.08140890588885025,
+     "defaults_caught": 204,
+     "recall": 0.2572509457755359,
+     "precision": 0.05125628140703518,
      "defaults_among_never_late": 586
     },
     "months_from_month_six_to_default": {
-     "median": 8.0,
+     "median": 9.0,
      "quartiles": [
       4.0,
-      13.0
+      13.5
      ]
     }
    },
    "origination": {
     "flagged": 4889,
     "share_of_cohort": 0.1000020454498967,
-    "defaults_caught": 312,
-    "recall": 0.39344262295081966,
-    "precision": 0.06381673143792187
+    "defaults_caught": 337,
+    "recall": 0.424968474148802,
+    "precision": 0.06893025158519124
    }
   },
   "same_budget_as_the_late_rule": {
    "redone": {
     "flagged": 1236,
     "share_of_cohort": 0.025281760723271082,
-    "defaults_caught": 228,
-    "recall": 0.287515762925599,
-    "precision": 0.18446601941747573
+    "defaults_caught": 232,
+    "recall": 0.29255989911727615,
+    "precision": 0.18770226537216828
    },
    "origination": {
     "flagged": 1236,
     "share_of_cohort": 0.025281760723271082,
-    "defaults_caught": 117,
-    "recall": 0.14754098360655737,
-    "precision": 0.09466019417475728
+    "defaults_caught": 110,
+    "recall": 0.13871374527112232,
+    "precision": 0.0889967637540453
    }
   },
   "tiers": {
    "priority_riskiest_1_percent": {
     "flagged": 489,
     "share_of_cohort": 0.010002249994886376,
-    "defaults_caught": 176,
-    "recall": 0.22194199243379573,
-    "precision": 0.35991820040899797
+    "defaults_caught": 177,
+    "recall": 0.223203026481715,
+    "precision": 0.3619631901840491
    },
    "early_between_1_and_5_percent": {
     "flagged": 1955,
     "share_of_cohort": 0.03998854548057845,
-    "defaults_caught": 114,
-    "recall": 0.1437578814627995,
-    "precision": 0.058312020460358056
+    "defaults_caught": 113,
+    "recall": 0.1424968474148802,
+    "precision": 0.05780051150895141
    },
    "not_flagged": {
     "flagged": 46445,
@@ -185,21 +186,21 @@
     "loans": 47653,
     "defaults": 586,
     "rate": 0.012297232073531571,
-    "in_the_riskiest_5_percent": 1618,
-    "share_in_the_riskiest_5_percent": 0.03395379094705475
+    "in_the_riskiest_5_percent": 1616,
+    "share_in_the_riskiest_5_percent": 0.033911820871718464
    },
    "late_by_month_six": {
     "loans": 1236,
     "defaults": 207,
     "rate": 0.16747572815533981,
-    "in_the_riskiest_5_percent": 826,
-    "share_in_the_riskiest_5_percent": 0.6682847896440129
+    "in_the_riskiest_5_percent": 828,
+    "share_in_the_riskiest_5_percent": 0.6699029126213593
    }
   }
  },
  "part2_ordering_distressed_loans": {
   "cohort_loans_first_60_plus_after_month_six": 2001,
-  "of_them_in_the_riskiest_5_percent_at_month_six": 484,
+  "of_them_in_the_riskiest_5_percent_at_month_six": 482,
   "months_from_month_six_to_first_60_plus": {
    "median": 16.0
   },
@@ -209,19 +210,19 @@
    "month_six_percentile": {
     "loans": 1814,
     "with_outcome": 1205,
-    "auc": 0.5101990202290674,
+    "auc": 0.5195197896013463,
     "interval_95": [
-     0.4836,
-     0.54
+     0.4936,
+     0.5482
     ]
    },
    "origination_only_percentile": {
     "loans": 1814,
     "with_outcome": 1205,
-    "auc": 0.5183465173163271,
+    "auc": 0.5285298666612159,
     "interval_95": [
-     0.4887,
-     0.545
+     0.4989,
+     0.5552
     ]
    }
   },
@@ -230,19 +231,19 @@
    "month_six_percentile": {
     "loans": 1225,
     "with_outcome": 491,
-    "auc": 0.5842577845358137,
+    "auc": 0.5794907795357304,
     "interval_95": [
-     0.5496,
-     0.6151
+     0.5453,
+     0.6096
     ]
    },
    "origination_only_percentile": {
     "loans": 1225,
     "with_outcome": 491,
-    "auc": 0.5785445928622562,
+    "auc": 0.5747099008307575,
     "interval_95": [
-     0.5466,
-     0.6079
+     0.5431,
+     0.6052
     ]
    }
   },
@@ -253,11 +254,11 @@
    },
    {
     "loans": 604,
-    "rate": 0.6920529801324503
+    "rate": 0.6771523178807947
    },
    {
     "loans": 605,
-    "rate": 0.6611570247933884
+    "rate": 0.6760330578512397
    }
   ]
  }

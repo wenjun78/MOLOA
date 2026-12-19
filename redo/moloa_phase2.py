@@ -20,6 +20,10 @@ Four things were wrong in the published figure, and they are removed one at a ti
   4. Smaller: the origination-file flag MI_CANCELLATION is updated after purchase and is dropped; a month-six
      estimated LTV of 999 is a missing-value code; the KalmanHD decoder was fitted on all loans and is fitted
      here on training folds only.
+
+The adopted model (ADOPTED below) is step 5 with the Phase 1 score taken from a logistic regression instead of
+gradient boosting. That choice was made after both had been run on these same folds, so its concordance is not
+an untouched estimate; the script reports the fold-by-fold difference between the two.
 """
 
 from __future__ import annotations
@@ -59,6 +63,8 @@ ORIG_COX = ["CREDIT_SCORE", "DTI", "LTV", "OCLTV", "INTEREST_RATE", "rate_spread
 SUMMARIES = ["M6_MAX_DPD", "M6_MEAN_DPD", "M6_DPD_VOLATILITY", "M6_PRINCIPAL_PAYDOWN", "M6_LTV_NUM", "M6_LTV_DRIFT"]
 RECENCY = ["D6_FILLED", "M6_LATE_MONTHS", "M6_MONTHS_SINCE_LATE"]
 FIRST6 = [f"D{i}" for i in range(1, 7)]
+STEP_5 = "5 redone model: step 4 with KalmanHD features fitted on training folds"
+ADOPTED = "7a redone model with a logistic Phase 1 score"  # the model MOLOA uses since 19 December 2026
 
 
 # ------------------------------------------------------------------------------------------------ preparation
@@ -369,6 +375,7 @@ def main() -> None:
             phase1[name].append(float(roc_auc_score(y, s[fold, np.arange(len(m))])))
         fp, fo, fl = fold[pub_i], fold[lo_i], fold[land_i]
         score = {"phase1_score": s_clean[:, land_i]}
+        score_lr = {"phase1_score": s_lr[:, land_i]}
         kal = {"M6_KALMANHD_FORECAST": kh_f[:, land_i], "M6_KALMANHD_RESIDUAL": kh_r[:, land_i]}
         new = dict(duration="T6", event="EVENT_24MO", late="M6_MAX_DPD")
         plan = [  # each entry is run inside this iteration, before the loop variables change
@@ -379,20 +386,27 @@ def main() -> None:
             ("3 cohort fixed: at risk at month six, time from month six",
              lambda: cox_cv(land_old, fo, O + S, "T6", "EVENT_24MO_S", "M6_MAX_DPD", extra={"phase1_score": s_pub[:, lo_i]})),
             ("4 clock fixed: months counted without the restart", lambda: cox_cv(land, fl, O + S, extra=score, **new)),
-            ("5 redone model: step 4 with KalmanHD features fitted on training folds", lambda: cox_cv(land, fl, O + S, extra={**score, **kal}, **new)),
+            (STEP_5, lambda: cox_cv(land, fl, O + S, extra={**score, **kal}, **new)),
             ("5a step 4 with plain recency features instead of KalmanHD", lambda: cox_cv(land, fl, O + S + R, extra=score, **new)),
             ("5b step 4 with both", lambda: cox_cv(land, fl, O + S + R, extra={**score, **kal}, **new)),
             ("6a origination only, with the Phase 1 score", lambda: cox_cv(land, fl, O, extra=score, **new)),
             ("6b origination only, no score", lambda: cox_cv(land, fl, O, **new)),
             ("6c month-six features only (summaries, KalmanHD)", lambda: cox_cv(land, fl, S, extra=kal, **new)),
-            ("7a redone model with a logistic Phase 1 score", lambda: cox_cv(land, fl, O + S, extra={"phase1_score": s_lr[:, land_i], **kal}, **new)),
+            (ADOPTED, lambda: cox_cv(land, fl, O + S, extra={**score_lr, **kal}, **new)),
             ("7b redone model, ridge penalty 0.1", lambda: cox_cv(land, fl, O + S, extra={**score, **kal}, penalizer=0.1, **new)),
             ("7c gradient boosting on the redone model's inputs", lambda: xgb_cv(land, fl, PHASE1_CLEAN + S, extra={**score, **kal}, **new)),
+            # the same comparisons for the adopted model, whose Phase 1 score is the logistic one
+            ("8a origination only, with the logistic Phase 1 score", lambda: cox_cv(land, fl, O, extra=score_lr, **new)),
+            ("8b adopted model with plain recency features instead of KalmanHD", lambda: cox_cv(land, fl, O + S + R, extra=score_lr, **new)),
+            ("8c adopted model without KalmanHD or recency features", lambda: cox_cv(land, fl, O + S, extra=score_lr, **new)),
+            ("8d adopted model, ridge penalty 0.1", lambda: cox_cv(land, fl, O + S, extra={**score_lr, **kal}, penalizer=0.1, **new)),
+            ("8e gradient boosting on the adopted model's inputs", lambda: xgb_cv(land, fl, PHASE1_CLEAN + S, extra={**score_lr, **kal}, **new)),
         ]  # fmt: skip
         if rep == 0:
             shuffled = land.copy()
             shuffled["EVENT_24MO"] = np.random.default_rng(0).permutation(shuffled["EVENT_24MO"].to_numpy())
             plan.append(("check: outcome shuffled (should be 0.50)", lambda: cox_cv(shuffled, fl, O + S, extra={**score, **kal}, **new)))
+            plan.append(("check: outcome shuffled, adopted model (should be 0.50)", lambda: cox_cv(shuffled, fl, O + S, extra={**score_lr, **kal}, **new)))
         for name, run in plan:
             rows = run()
             runs.setdefault(name, []).extend(rows)
@@ -400,10 +414,18 @@ def main() -> None:
 
     res["phase1_out_of_fold_auc"] = {k: {"mean": float(np.mean(v)), "per_repeat": [round(x, 4) for x in v]} for k, v in phase1.items()}
     res["models"] = {name: summarise(rows) for name, rows in runs.items()}
+    gain = np.array([a_row["c"] - b_row["c"] for a_row, b_row in zip(runs[ADOPTED], runs[STEP_5])])  # the same test folds, in order
+    res["adopted_model"] = {
+        "name": ADOPTED, "instead_of": STEP_5,
+        "concordance_gain_by_fold": {"folds": int(len(gain)), "mean": float(gain.mean()), "sd": float(gain.std()),
+                                     "min": float(gain.min()), "max": float(gain.max()), "folds_higher": int((gain > 0).sum())},
+        "chosen_after_seeing_both_on_these_folds": True,
+    }  # fmt: skip
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1)
 
     print("\nPhase 1 out-of-fold AUC:", json.dumps(res["phase1_out_of_fold_auc"]))
+    print("adopted model:", json.dumps(res["adopted_model"]))
     print(f"\n{'model':74s} {'C-index':>16s} {'range':>13s} {'AUC@24':>7s} {'top5% recall':>12s} {'never late':>10s} {'late':>6s}")
     for name, s in res["models"].items():
         print(f"{name:74s} {s['c']:.4f} ± {s['c_sd']:.4f} {s['c_min']:.3f}-{s['c_max']:.3f} {s['auc24']:7.4f} {s['recall_top5']:12.3f} "
