@@ -106,7 +106,7 @@ Added 19 December 2026 (`moloa_phase3_years.py`, `results_phase3_years.json`). O
 
 The 2023 to 2025 files are in the layout Freddie Mac introduced with Release 47 (July 2026): 31 and 35 fields, where the 2022 file in hand has 32 and 32. `moloa_build.py` reads both. Three things are read differently and none is an outcome: the payment-deferral flag for the current period is `C` where it was `Y`; a delinquency status of `XX` (not available) occurs only on a loan's first record (10 loans of 2024 and 13,520 of 2025) and is kept as missing; and 4 loans of 2025 have no monthly record and are left out. Pooling forces two changes to the analysis: a loan's follow-up is judged against the last month of its own year's file, and the models get an indicator for each origination year after the first.
 
-**Check before pooling.** With the 2022 sample alone the changed scripts reproduce `results_phase3.json` value for value, and inside the pooled run the 2022 loans alone give the same estimates and intervals again.
+**Check before pooling.** With the 2022 sample alone the changed scripts reproduce `results_phase3.json` value for value, and inside the pooled run the 2022 loans alone give the same estimates and intervals again. `recount_trials.py`, which shares no code with the other scripts and takes its fields by position from the raw monthly file, gives the same entrants, comparison months and unweighted outcome rates for each of the four years.
 
 Primary analysis: 591 entrants and 7,376 comparison loan-months from 2,529 loans. Plans were entered between December 2022 and June 2025.
 

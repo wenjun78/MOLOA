@@ -41,7 +41,11 @@ python redo/moloa_phase3_years.py redo/results_phase3_years.json MOLOA_data/redo
 ```
 
 About five minutes on two CPU cores. `--single-year` stops the run unless the 2022 loans alone give the estimates in
-`results_phase3.json`.
+`results_phase3.json`. To recount a year's trial table without any of this code:
+
+```bash
+python redo/recount_trials.py MOLOA_data/sample_perf_2023.txt 12
+```
 
 | File | What it does |
 |---|---|
@@ -49,6 +53,7 @@ About five minutes on two CPU cores. `--single-year` stops the run unless the 20
 | `moloa_phase2.py` | Month-six Cox model. Reproduces the first-published figure, then removes one fault at a time. |
 | `moloa_phase3.py` | Loan modification. Reproduces the first-published comparison, reruns it on the corrected clock, then estimates the effect with a sequential target-trial emulation. |
 | `moloa_phase3_years.py` | The same Phase 3 estimate on several origination years pooled, through `moloa_phase3.py`'s own functions. |
+| `recount_trials.py` | An independent recount of one year's entrants, comparison months and unweighted outcome rates, straight from the raw monthly file. Checks how the files are read and how the trials are built. |
 | `PLAN_more_years.md` | What the pooled analysis would be and how it would be read, committed before any estimate on the added years was computed. |
 | `moloa_triage.py` | The review rule. Scores every loan at month six with the redone Phase 2 model, out of fold, and reports what flagging the riskiest loans catches and whether the rank orders distressed loans. With `--scores` it writes one row of facts per loan for the demos. |
 | `demo_data.py` | Writes each demo loan's month-six rank, review flag and later path into `demo/moloa_demo.html`. |
