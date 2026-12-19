@@ -2,11 +2,11 @@
 
 > **Full name:** Multi-Agent Orchestration for Loan Origination and Aftercare  
 > **Project type:** Independent applied AI/ML research prototype, not a deployed lending decision service  
-> **Data:** Freddie Mac Single-Family Loan-Level Dataset (SFLLD), 2022 sample, with the 2018 to 2021 and 2023 to 2025 samples added for the redone Phase 3 estimate; raw licensed files are not redistributed  
+> **Data** — The Freddie Mac Single-Family Loan-Level Dataset (SFLLD) supplied 50,000 loans originated in 2022 for the origination benchmark. The trial-plan study pooled 399,996 loans originated in 2018–2025, including the 2022 sample.\
 > **Methods:** Domain-specific XGBoost agents, PyTorch learned gating, conflict detection, cost-sensitive escalation, survival modelling, KalmanHD, propensity weighting and T-learner treatment-effect estimation  
-> **Source of results:** [README](README.md), [full pipeline notebook](notebook/MOLOA_full_pipeline.ipynb), [benchmark CSV](results/phase1_benchmark_results.csv) and [result artifacts](results/)  
+> **Sources** — [Origination benchmark](results/phase1_benchmark_results.csv), [original notebook](notebook/MOLOA_full_pipeline.ipynb), [benchmark outputs](results/), [corrected analyses](redo/REPORT.md) and [project overview](README.md)\
 > **Interactive demonstration:** https://wenjun78.github.io/MOLOA/demo/moloa_demo.html  
-> **Correction, December 2026:** Phases 2 and 3 were redone from the raw files; their first-published figures were artefacts. See [redo/REPORT.md](redo/REPORT.md) and section 8.
+> **Timeline** — MOLOA was built in **2025**. An independent reanalysis on **18–19 December 2026** corrected the monitoring and modification estimates. The 19 December update introduced the human-review rule and pooled eight origination years for the trial-plan study. Section 8 reports the corrected results.
 
 ## 1. Executive summary
 
@@ -49,19 +49,21 @@ These are research questions, not claims that an autonomous lender is ready to m
 
 ### Dataset and outcome definitions
 
-The [notebook](notebook/MOLOA_full_pipeline.ipynb) constructs a one-row-per-loan master table from the 2022 Freddie Mac origination and monthly servicing records.
+The [original notebook](notebook/MOLOA_full_pipeline.ipynb) uses the 2022 sample. Its Phase 2 and 3 results are superseded. The table below distinguishes the benchmark, the corrected monitoring and review cohort, and the separate pooled trial-plan analysis.
 
 | Stage | Population and time | Label / objective |
 |---|---|---|
 | Phase 1 | Origination features only, evaluated on a 50,000-loan sample | `EVER_90DPD_24MO`: whether a loan reaches 90+ delinquency / severe default condition within 24 months |
-| Phase 2 | Loans observed at month 6 (the notebook describes about 49,220) | Time until first 90+ delinquency event, censored at 24 months; updated risk |
-| Phase 3 | Distressed subset (the notebook describes 2,256 loans reaching 60+ DPD) | Modification treatment and cure within six months of the first distress episode |
+| Phase 2 monitoring and Phase 3 review | 48,889 loans from 2022 still at risk at month six | Rank time to default and measure how many of the 793 defaults in months 7–24 fall in the highest-risk 5%. |
+| Phase 3 trial-plan study | 399,996 loans originated in 2018–2025, including the 2022 sample | Compare eligible loans entering a plan in a given month with eligible loans that did not enter that month. Measure whether loans were current or paid off 6, 12 and 18 months later. |
 
-The README reports **1.82% Phase 1 default prevalence**, creating a strong class imbalance. The raw SFLLD files are governed by the data provider's license; follow its access and redistribution terms. Model artifacts are regenerated through the notebook rather than checked in as full trained pickles.
+Defaults accounted for **1.82%** of the Phase 1 sample. The raw SFLLD files are available under Freddie Mac’s licence and are not redistributed. The [reanalysis scripts](redo/README.md) document how to reproduce the corrected results from the licensed data.
 
 **Time awareness matters.** Phase 1 cannot legitimately include payment events from future months. Phase 2 uses information from the first six months; Phase 3 requires information available at or before the intervention decision. The notebook describes stage-specific feature preparation; prospective temporal-validity checks would be necessary before any real decision use.
 
 ## 4. System architecture
+
+The diagram shows the **original notebook design**. In the December 2026 reanalysis, a cross-fitted origination score fed the month-six Cox model. The demos now apply a human-review rule in place of the original treatment policy.
 
 ```mermaid
 flowchart TD
@@ -94,7 +96,7 @@ flowchart TD
   Policy --> Trace
 ```
 
-**Execution environment:** the main implementation is a training/evaluation [Jupyter notebook](notebook/MOLOA_full_pipeline.ipynb), not a production microservice. Saved per-loan Parquet files support a separate read-only demonstration. The diagram shows the notebook's pipeline; in the repository's demos the Phase 3 policy box is replaced by the review rule described in section 4.
+The [training notebook](notebook/MOLOA_full_pipeline.ipynb) documents the original experiments. Saved per-loan Parquet files support a separate read-only demonstration.
 
 ### Phase 1 — Origination
 
@@ -122,14 +124,14 @@ A monitoring dataset adds **months 1–6 delinquency patterns, principal/paydown
 
 ### Phase 3 — Distress intervention
 
-At the first 60+ DPD episode, the system studies loan modification as a treatment:
+The original notebook studied loan modification at the first 60+ DPD episode. Its experimental policy has since been withdrawn.
 
 - A **propensity model** estimates how likely each distressed loan was to be modified, given measured covariates.
 - **IPTW** reweights observations to estimate an average treatment-effect contrast.
 - A **T-learner** trains separate cure-outcome models for modified and unmodified groups; their difference estimates a conditional effect.
 - A policy layer examines the estimated effect and its interval to propose modify, forbear, or specialist review. Such recommendations are **research outputs**, not validated treatment prescriptions.
 
-The number of actually modified loans is small (the notebook explicitly discusses **201 treated loans**), so the results are especially sensitive to model error, selection effects and uncertainty.
+The original notebook counted **201 treated loans**. The corrected 2022 counts below explain why those early results were withdrawn.
 
 **Redone in December 2026.** On a clock that does not restart, 413 of the 2,256 distressed loans were modified at some point, a median of 10 months after the first 60+ DPD month, and 252 within twelve months. The first version counted 201 within twelve months because its windows were keyed on the restarting loan-age field, and its six-month cure window closed before most modifications began. The redo estimates the effect of entering a modification trial plan with a sequential target-trial emulation, and finds no support for per-loan recommendations. See [redo/REPORT.md](redo/REPORT.md).
 
@@ -223,7 +225,7 @@ Other results **reported in the README**:
 - CAN disagreement-detection AUC **0.9819**; the exact label construction and separation from training leakage should be checked before drawing broader conclusions.
 - AEL escalates **21.8%** of applications under the modelled cost assumptions.
 - Phase 2 Cox C-index, **redone: 0.836 ± 0.014** over three repeats of five folds (origination data alone: 0.803; 0.826 before the Phase 1 score was changed to a logistic regression's, a choice made on the same folds). In the first-published figure, the scrutiny this document asked for found target leakage (the Phase 1 score was fitted on the loans it scored), cohort selection (loans already in default stayed in) and a loan-age field that restarts when a loan is modified.
-- Phase 3, **redone and pooled over eight origination years: +10.7 points** current or paid off six months after entering a modification trial plan (95% interval +8.7 to +12.5), **+6.1** at twelve months (+3.9 to +8.3; 2,074 entrants) and +3.1 at eighteen (+0.6 to +5.6). On the 2022 sample alone the twelve-month interval included zero (+5.0, −1.4 to +11.4). The first-published IPTW cure effect came from the restarting loan-age field; the same definitions on a corrected clock give −27.9 points. **Still an observational estimate, not demonstrated causal benefit or a treatment recommendation.**
+- The **2018–2025 trial-plan study** pooled 399,996 mortgages. After weighting, the share of entrants current or paid off exceeded that of controls by **10.7 percentage points** at six months (2,567 entrants, 95% CI 8.7–12.5), **6.1 points** at twelve months (2,074 entrants, 95% CI 3.9–8.3) and 3.1 points at eighteen months (95% CI 0.6–5.6). On the 2022 sample alone, the twelve-month interval included zero (+5.0 points, 95% CI −1.4 to +11.4). The original IPTW comparison used the loan-age field that reset at modification. Repeating those earlier definitions on the corrected clock gives −27.9 points. **These are observational estimates. They cannot establish individual treatment benefit.**
 - Review rule, **added December 2026**: flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (33% to 40%), against 25% from ranking on origination data alone and 26% from flagging, at half the budget, only the loans already late by month six. The rank does not order loans once they are distressed (AUC 0.52).
 - The README reports an inference benchmark, but [`results/phase1_inference_speed.csv`](results/phase1_inference_speed.csv) measures multiple batch sizes; throughput estimates on a Colab environment should not be described as production service capacity.
 
@@ -259,7 +261,7 @@ python demo_full.py
 - [`predict.py`](predict.py) runs **manually specified approximation formulas**, not the complete trained ensemble. It is suitable for interface behaviour or sensitivity illustrations only. Do not compare its outputs to trained-model accuracy as though they were the same system. Its Phase 2 and Phase 3 sections apply the review rule to the month-six payment record given and quote cohort rates; they do not rank the applicant.
 - [`demo_full.py`](demo_full.py) uses two committed per-loan files: the notebook's Phase 1 predictions and `review_facts.parquet`, which holds each loan's month-six rank from the redone model, its review flag and what the monthly records show afterwards. It does not retrain.
 - [`demo/moloa_demo.html`](demo/moloa_demo.html) is a standalone browser tour with a What-if approximation and saved examples; each loan's Phase 2 and Phase 3 values come from the redone analysis.
-- [`notebook/MOLOA_full_pipeline.ipynb`](notebook/MOLOA_full_pipeline.ipynb) is the actual training and experimental pipeline. Reproduction requires independently licensed source data and the notebook environment; stored models are not committed.
+- [The original notebook](notebook/MOLOA_full_pipeline.ipynb) reproduces the benchmark and the historical experiments. Use the [reanalysis instructions](redo/README.md) and separately licensed data to reproduce the current Phase 2 and 3 results.
 
 ## 11. Limitations and validation priorities
 
@@ -271,7 +273,7 @@ python demo_full.py
 | Attribution | LAR weights show model routing, not proof that risk features caused an outcome |
 | Calibration | Check whether numerical “default probabilities” are reliable across cohorts |
 | Monitoring | The unexpectedly high Cox concordance was label leakage, corrected in `redo/`; still open: calibration and time-varying risk for the redone model |
-| Causal estimation | Redone as a target-trial emulation with balanced covariates; still open: unrecorded reasons for entering a plan (E-value 1.43) and a single origination year |
+| Causal estimation | Unmeasured reasons for entering a trial plan may explain the observed difference. The twelve-month E-value is 1.45 for the pooled 2018–2025 analysis and 1.43 for the 2022 sample alone. |
 | Policy evaluation | Phase 3 no longer recommends a treatment. Still open: whether an early review changes a loan's path, which nothing here measures |
 | Operationalization | Add a versioned inference package, governed inputs, model registry, audit logging, monitoring and human review |
 | Reproducibility | Re-run the notebook with a cross-fitted hand-off on the corrected clock, so that its Phase 2 agent, router and policy outputs match `redo/` |

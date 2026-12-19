@@ -20,14 +20,18 @@ Author: Lau Wen Jun
 
 ---
 
-MOLOA follows a residential mortgage through its full lifecycle: **origination** at month 0, **early monitoring** at month 6, and **distress review** at the first 60+ days-past-due event. It is evaluated on the Freddie Mac Single-Family Loan-Level Dataset (SFLLD) 2022.
+Built in **2025**, MOLOA assesses mortgage risk at origination and again after six months of payments.
+The current review rule flags high-risk loans at month six and refers every loan that reaches 60 days past due for human review.
 
-> **Correction, December 2026.** The Phase 2 and Phase 3 figures first published here (the month-six Cox
-> concordance and the effect of loan modification) were artefacts of label leakage and of a
-> loan-age field that restarts when a loan is modified. Both phases were redone from the raw files. The
-> corrected results are below, and **[redo/REPORT.md](redo/REPORT.md)** has the full account. The notebook has
-> not been re-run. The demos' Phase 2 and Phase 3 values come from the redone analysis, and Phase 3 is now a
-> review rule: it sends loans to human review and recommends no treatment for a single loan.
+The origination benchmark used **50,000 Freddie Mac mortgages originated in 2022**. The monitoring model and review rule used the 48,889 still at risk at month six.
+The separate trial-plan analysis pooled **399,996 mortgages originated in 2018–2025**, including the 2022 sample.
+
+> **Independent reanalysis, 18–19 December 2026.** On 18 December, the Phase 2 and 3 analyses were rebuilt
+> from raw files to correct label leakage and a loan-age field that reset at modification. On 19 December,
+> the monitoring model adopted a cross-fitted logistic regression score, the review rule replaced individual
+> treatment recommendations, and the trial-plan analysis expanded to eight origination years.
+> The results below and the demos use the [corrected analysis](redo/REPORT.md). The original notebook
+> has not been rerun and retains superseded Phase 2 and 3 results.
 
 ## Detailed research and engineering case study
 
@@ -83,8 +87,8 @@ the approve-or-review decision.
 
 ## Headline results
 
-Evaluated on 50,000 loans, 1.82% default prevalence (1:54 class imbalance),
-80/20 stratified split with 5-fold cross-validation.
+The Phase 1 benchmark used the 50,000 loans originated in 2022. Defaults accounted for 1.82%
+of the sample (1:54 class imbalance). Evaluation used a stratified 80/20 split and five-fold cross-validation.
 
 **Phase 1 — ten-model benchmark.** MOLOA leads on the imbalance-sensitive metrics:
 
@@ -114,8 +118,8 @@ by month six catches 26% at half the budget, and the rank does not order loans o
 are distressed (AUC 0.52 for getting worse within six months). So every loan that reaches
 60+ days late goes to human review, not the highest-ranked first.
 
-**Phase 3 — evidence on trial plans (redone).** A sequential target-trial emulation of
-entering a modification trial plan, pooled over eight origination years (2018 to 2025).
+**Phase 3 — evidence on trial plans (redone).** A sequential target-trial emulation examined
+entry into a modification trial plan using the pooled sample of 399,996 mortgages from 2018–2025.
 Loans that enter are current or paid off **+10.7 pp** more often six months later (95% CI
 [+8.7, +12.5]; 2,567 entrants), when a completed plan has just set the loan to current,
 **+6.1 pp** more often at twelve months ([+3.9, +8.3]; 2,074 entrants, 27,114 comparison
@@ -205,11 +209,10 @@ Phase 3 review.
 
 ## Reproducing the full pipeline
 
-The demos above run on their own. To rebuild everything from the raw data, run the
-notebook end-to-end on Google Colab (T4 GPU recommended). To reproduce the redone Phase 2
-and Phase 3 results, run the scripts in [`redo/`](redo/README.md) on the same two
-files; they need no GPU. The pooled Phase 3 estimate also needs the samples for 2018 to
-2021 and 2023 to 2025.
+The demos run without the raw data. The original notebook recreates the Phase 1 benchmark
+and the superseded Phase 2 and 3 experiments. To reproduce the corrected results, follow the
+[instructions in `redo/`](redo/README.md). The monitoring model and review rule use the 2022
+files. The pooled trial-plan study also requires the samples from 2018–2021 and 2023–2025.
 
 The Freddie Mac SFLLD is **not redistributable**, so the raw files are not in this
 repository. Obtain them yourself (free):
@@ -275,9 +278,13 @@ repository. Obtain them yourself (free):
 
 ## Dataset
 
-[Freddie Mac Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset),
-2022 vintage — the canonical public academic benchmark for residential mortgage
-credit risk. 50,000-loan sample, 28 origination features, 24-month observation window.
+The project uses the [Freddie Mac Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset).
+
+| Analysis | Origination years | Sample and outcome |
+|---|---|---|
+| Origination benchmark | 2022 | 50,000 loans, 28 origination features and a 24-month default window |
+| Month-six monitoring and early review | 2022 | 48,889 of those loans were still at risk at month six. Of these, 793 defaulted in months 7–24. |
+| Modification trial plans | 2018–2025 | 399,996 loans in the source pool, including the 2022 sample. The six-month analysis included 2,567 entrants and the twelve-month analysis included 2,074. |
 
 ## License
 

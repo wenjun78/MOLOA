@@ -1,16 +1,19 @@
-# Phases 2 and 3, redone (December 2026)
+# Independent reanalysis of Phases 2 and 3, 18–19 December 2026
 
-The Phase 2 and Phase 3 figures first published for MOLOA (the month-six Cox concordance and the effect of loan
-modification on six-month cure) were artefacts. This folder holds the corrected analysis.
+MOLOA was first built in **2025**. The original notebook’s month-six Cox concordance and six-month
+modification results were invalidated by label leakage and a loan-age field that reset at modification.
+
+- **18 December 2026** — The analysis was rebuilt from the 2022 Freddie Mac sample of **50,000 loans**. Of these, 48,889 remained at risk at month six.
+- **19 December 2026** — The monitoring model adopted a cross-fitted logistic regression score. The new human-review rule used the same 2022 cohort. The separate trial-plan analysis pooled **399,996 loans from 2018–2025**, including the 2022 sample.
 
 | | Redone |
 |---|---|
 | Phase 2: month-six Cox concordance | **0.836 ± 0.014** (origination data alone: 0.803) |
-| Phase 3 | Entering a modification trial plan, eight origination years pooled (2018 to 2025): **+10.7 points** current or paid off at six months (95% interval +8.7 to +12.5), **+6.1** at twelve (+3.9 to +8.3; on the 2022 sample alone +5.0, −1.4 to +11.4) |
+| Phase 3 trial plans | After weighting, the share of entrants current or paid off exceeded that of controls by **10.7 percentage points** at six months (2,567 entrants, 95% CI 8.7–12.5) and **6.1 points** at twelve months (2,074 entrants, 95% CI 3.9–8.3). The 2022 sample alone gave +5.0 points at twelve months (95% CI −1.4 to +11.4). |
 | Phase 3 as a review rule | Flagging the riskiest 5% of loans at month six catches **37%** of the defaults in months 7 to 24 (ranking on origination data alone: 25%). The rank does not order loans once they are distressed |
 
-**[REPORT.md](REPORT.md)** has what was wrong, what each correction changes, every check and what the redone figures
-cannot say.
+The trial-plan estimates are observational. Unrecorded reasons for entering a plan could explain the difference.
+The [report](REPORT.md) documents the corrections, checks and limitations of each estimate.
 
 ## Run it
 
